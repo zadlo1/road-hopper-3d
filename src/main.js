@@ -15,10 +15,10 @@ const program = createProgram(gl, vertexShaderSource, fragmentShaderSource);
 gl.useProgram(program);
 
 const uniforms = {
- model: gl.getUniformLocation(program, 'uModel'),
- view: gl.getUniformLocation(program, 'uView'),
- projection: gl.getUniformLocation(program, 'uProjection'),
- color: gl.getUniformLocation(program, 'uColor')
+    model: gl.getUniformLocation(program, 'uModel'),
+    view: gl.getUniformLocation(program, 'uView'),
+    projection: gl.getUniformLocation(program, 'uProjection'),
+    color: gl.getUniformLocation(program, 'uColor')
 };
 
 
@@ -27,10 +27,10 @@ const planeMesh = createMesh(gl, program, planeGeometry);
 const cubeMesh = createMesh(gl, program, cubeGeometry);
 
 const camera = {
- eye: [0.0, 2.4, 4.0],        // Gdzie stoi kamera? (za graczem, nad planszą)
- target: [0.0, -0.4, -0.4],   // Na co patrzy? (w głąb planszy)
- up: [0, 1, 0],               // Gdzie jest góra obrazu?
- fov: 35                      // Pionowy kąt widzenia w stopniach
+    eye: [0.0, 2.4, 4.0],        // Gdzie stoi kamera? (za graczem, nad planszą)
+    target: [0.0, -0.4, -0.4],   // Na co patrzy? (w głąb planszy)
+    up: [0, 1, 0],               // Gdzie jest góra obrazu?
+    fov: 35                      // Pionowy kąt widzenia w stopniach
 };
 
 function resizeCanvas() {
@@ -68,21 +68,28 @@ function render() {
 }
 
 let previousTime = null;
+let paused = false;
 function frame(time) {
- const dt = previousTime === null
- ? 0
- : Math.min((time - previousTime) / 1000, 0.05);
- previousTime = time;
- updateCars(dt);
- render();
-requestAnimationFrame(frame);
+    const dt = previousTime === null
+        ? 0
+        : Math.min((time - previousTime) / 1000, 0.05);
+    previousTime = time;
+    if (!paused) {
+        updateCars(dt);
+    }
+    render();
+    requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 window.addEventListener('resize', render);
 
 window.addEventListener('keydown', event => {
- if (!event.key.startsWith('Arrow')) return;
- event.preventDefault();
- if (event.repeat) return;
- movePlayer(event.key);
+    if (event.code === 'Space') {
+        if (!event.repeat) paused = !paused;
+        return;
+    }
+    if (!event.key.startsWith('Arrow')) return;
+    event.preventDefault();
+    if (event.repeat || paused) return;
+    movePlayer(event.key);
 }); 
