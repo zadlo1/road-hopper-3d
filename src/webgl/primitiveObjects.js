@@ -62,3 +62,18 @@ export function drawTree(gl, cubeMesh, uniforms, tree) {
         color: [0.10, 0.54, 0.18]
     });
 }
+
+export function drawAutumnTree(gl, cubeMesh, uniforms, tree) {
+    const [x, , z] = tree.position;
+    
+    drawMesh(gl, cubeMesh, uniforms, {
+        position: [x, GROUND_Y + 0.25, z],
+        scale: [0.10, 0.50, 0.10],
+        color: [0.43, 0.23, 0.09]
+    });
+    drawMesh(gl, cubeMesh, uniforms, {
+        position: [x, GROUND_Y + 0.62, z],
+        scale: [0.34, 0.34, 0.34],
+        color: [0.80, 0.20, 0.10]
+    });
+}

@@ -15,5 +15,8 @@ export const scene = {
     trees: [
         { position: [-0.66, 0.0, 0.70] },
         { position: [0.66, 0.0, 0.70] }
+    ],
+    autumnTrees: [
+        { position: [-0.0, 0.0, -0.70]},
     ]
 };

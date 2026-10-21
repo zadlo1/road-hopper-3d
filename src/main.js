@@ -2,7 +2,7 @@ import { rows, scene } from './game/sceneData.js';
 import {
     createProgram, vertexShaderSource, fragmentShaderSource,
     createMesh, planeGeometry, cubeGeometry,
-    drawRow, drawPlayer, drawCar, drawTree
+    drawRow, drawPlayer, drawCar, drawTree, drawAutumnTree
 } from './webgl/index.js';
 
 const canvas = document.querySelector('#gameCanvas');
@@ -46,6 +46,7 @@ function render() {
     drawPlayer(gl, cubeMesh, uniforms, scene.player);
     for (const car of scene.cars) drawCar(gl, cubeMesh, uniforms, car);
     for (const tree of scene.trees) drawTree(gl, cubeMesh, uniforms, tree);
+    for (const tree of scene.autumnTrees) drawAutumnTree(gl, cubeMesh, uniforms, tree);
 }
 
 render();
