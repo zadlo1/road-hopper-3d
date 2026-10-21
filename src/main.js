@@ -1,4 +1,5 @@
 import { mat4 } from 'gl-matrix';
+import { updateCars } from './game/gameLogic.js'; 
 import { rows, scene } from './game/sceneData.js';
 import {
     createProgram, vertexShaderSource, fragmentShaderSource,
@@ -67,5 +68,15 @@ function render() {
     for (const tree of scene.autumnTrees) drawAutumnTree(gl, cubeMesh, uniforms, tree);
 }
 
-render();
+let previousTime = null;
+function frame(time) {
+ const dt = previousTime === null
+ ? 0
+ : Math.min((time - previousTime) / 1000, 0.05);
+ previousTime = time;
+ updateCars(dt);
+ render();
+requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 window.addEventListener('resize', render);
