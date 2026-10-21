@@ -30,7 +30,7 @@ const camera = {
  eye: [0.0, 2.4, 4.0],        // Gdzie stoi kamera? (za graczem, nad planszą)
  target: [0.0, -0.4, -0.4],   // Na co patrzy? (w głąb planszy)
  up: [0, 1, 0],               // Gdzie jest góra obrazu?
- zoom: 1.35                   // Zakres pokazywanego obszaru
+ fov: 35                      // Pionowy kąt widzenia w stopniach
 };
 
 function resizeCanvas() {
@@ -54,9 +54,7 @@ function render() {
     const view = mat4.create();
     mat4.lookAt(view, camera.eye, camera.target, camera.up);
     const projection = mat4.create();
-    mat4.ortho(projection,
-    -camera.zoom * aspect, camera.zoom * aspect,
-    -camera.zoom, camera.zoom, 0.1, 100);
+    mat4.perspective(projection, camera.fov * Math.PI / 180, aspect, 0.1, 100);
     gl.uniformMatrix4fv(uniforms.view, false, view);
     gl.uniformMatrix4fv(uniforms.projection, false, projection);
 
