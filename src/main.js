@@ -27,10 +27,10 @@ const planeMesh = createMesh(gl, program, planeGeometry);
 const cubeMesh = createMesh(gl, program, cubeGeometry);
 
 const camera = {
- eye: [2.5, 2.8, -3.8], // Gdzie stoi kamera?
- target: [0.0, -0.15, -0.35], // Na co patrzy?
- up: [0, 1, 0], // Gdzie jest góra obrazu?
- zoom: 1.8 // Zakres pokazywanego obszaru
+ eye: [0.0, 2.4, 4.0],        // Gdzie stoi kamera? (za graczem, nad planszą)
+ target: [0.0, -0.4, -0.4],   // Na co patrzy? (w głąb planszy)
+ up: [0, 1, 0],               // Gdzie jest góra obrazu?
+ zoom: 1.35                   // Zakres pokazywanego obszaru
 };
 
 function resizeCanvas() {
