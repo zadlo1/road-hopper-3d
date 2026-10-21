@@ -15,6 +15,21 @@ export function drawRow(gl, planeMesh, uniforms, row) {
     });
 }
 
+export function drawLaneDivider(gl, planeMesh, uniforms, divider) {
+    const dashCount = 6;
+    const dashLength = 0.14;
+    const spacing = 0.3;
+
+    for (let i = 0; i < dashCount; i++) {
+        const x = (i - (dashCount - 1) / 2) * spacing;
+        drawMesh(gl, planeMesh, uniforms, {
+            position: [x, GROUND_Y + 0.003, divider.z],
+            scale: [dashLength, 1.0, 0.07],
+            color: [0.92, 0.92, 0.92]
+        });
+    }
+}
+
 // Gracz: ciało + głowa (2 razy cubeMesh).
 export function drawPlayer(gl, cubeMesh, uniforms, player) {
     const [x, , z] = player.position;
