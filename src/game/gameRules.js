@@ -1,18 +1,30 @@
 import { rows, scene } from './sceneData.js';
+import {
+    laneZ, laneIndex, lookAhead, ensureWorld, cullWorld, resetWorld
+} from './worldGenerator.js';
 
 export const gameState = {
-    status: 'playing', // playing, lost lub won
+    status: 'playing', // playing, crashed lub lost
     score: 0,
     bestLane: 0,
     lives: 3,
-    crashTimer: 0 // czas (w sekundach) do powrotu na start po kolizji
+    checkpointLane: 0, // ostatni zaliczony pas trawy
+    crashTimer: 0 // czas (w sekundach) do powrotu na checkpoint po kolizji
 };
 
 const crashDelay = 1.0;
-
 const startPlayer = [...scene.player.position];
-const startCars = scene.cars.map(car => [...car.position]);
-const lanes = rows.map(row => row.z).sort((a, b) => b - a);
+
+// Mnożnik prędkości aut rośnie z wynikiem (kierunek jazdy się nie zmienia).
+export function getSpeedMultiplier() {
+    return Math.min(1 + gameState.score * 0.004, 2.5);
+}
+
+function respawnAtCheckpoint() {
+    scene.player.position.splice(
+        0, 3, startPlayer[0], startPlayer[1], laneZ(gameState.checkpointLane)
+    );
+}
 
 export function checkCollision() {
     const player = scene.player.position;
@@ -40,16 +52,18 @@ export function updateGameState() {
         }
         return;
     }
-    const lane = lanes.findIndex(z =>
-        Math.abs(z - scene.player.position[2]) < 0.001
-    );
+    const lane = laneIndex(scene.player.position[2]);
     if (lane > gameState.bestLane) {
         gameState.score += (lane - gameState.bestLane) * 10;
         gameState.bestLane = lane;
     }
-    if (lane === lanes.length - 1) {
-        gameState.status = 'won';
+    // Pas trawy zaliczony po raz pierwszy staje się nowym checkpointem.
+    const row = rows.find(r => Math.abs(r.z - scene.player.position[2]) < 0.001);
+    if (row && row.type === 'grass' && lane > gameState.checkpointLane) {
+        gameState.checkpointLane = lane;
     }
+    ensureWorld(lane + lookAhead);
+    cullWorld(gameState.checkpointLane - 3);
 }
 
 export function updateCrash(dt) {
@@ -57,19 +71,18 @@ export function updateCrash(dt) {
     gameState.crashTimer -= dt;
     if (gameState.crashTimer <= 0) {
         gameState.crashTimer = 0;
-        scene.player.position.splice(0, 3, ...startPlayer);
+        respawnAtCheckpoint();
         gameState.status = 'playing';
     }
 }
 
 export function restartGame() {
+    resetWorld();
     scene.player.position.splice(0, 3, ...startPlayer);
-    scene.cars.forEach((car, index) => {
-        car.position.splice(0, 3, ...startCars[index]);
-    });
     gameState.status = 'playing';
     gameState.score = 0;
     gameState.bestLane = 0;
     gameState.lives = 3;
+    gameState.checkpointLane = 0;
     gameState.crashTimer = 0;
 }

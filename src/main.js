@@ -1,7 +1,7 @@
 import { mat4 } from 'gl-matrix';
 import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, laneDividers, scene } from './game/sceneData.js';
-import { gameState, updateGameState, updateCrash, restartGame } from './game/gameRules.js';
+import { gameState, updateGameState, updateCrash, restartGame, getSpeedMultiplier } from './game/gameRules.js';
 import {
     createProgram, vertexShaderSource, fragmentShaderSource,
     createMesh, planeGeometry, cubeGeometry,
@@ -14,6 +14,7 @@ if (!gl) throw new Error('Ta przeglądarka nie udostępnia WebGL2.');
 
 const scoreLabel = document.querySelector('#score');
 const livesLabel = document.querySelector('#lives');
+const speedLabel = document.querySelector('#speed');
 const statusLabel = document.querySelector('#status');
 
 const program = createProgram(gl, vertexShaderSource, fragmentShaderSource);
@@ -38,6 +39,11 @@ const camera = {
     fov: 35                      // Pionowy kąt widzenia w stopniach
 };
 
+// Kamera podąża za graczem wzdłuż osi Z, zachowując początkowe przesunięcie.
+const eyeOffsetZ = camera.eye[2] - scene.player.position[2];
+const targetOffsetZ = camera.target[2] - scene.player.position[2];
+let cameraZ = scene.player.position[2];
+
 function resizeCanvas() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.round(canvas.clientWidth * ratio);
@@ -57,7 +63,9 @@ function render() {
     gl.useProgram(program);
     const aspect = canvas.width / canvas.height;
     const view = mat4.create();
-    mat4.lookAt(view, camera.eye, camera.target, camera.up);
+    const eye = [camera.eye[0], camera.eye[1], cameraZ + eyeOffsetZ];
+    const target = [camera.target[0], camera.target[1], cameraZ + targetOffsetZ];
+    mat4.lookAt(view, eye, target, camera.up);
     const projection = mat4.create();
     mat4.perspective(projection, camera.fov * Math.PI / 180, aspect, 0.1, 100);
     gl.uniformMatrix4fv(uniforms.view, false, view);
@@ -75,14 +83,13 @@ function render() {
 function updateHud() {
     scoreLabel.textContent = `Punkty: ${gameState.score}`;
     livesLabel.textContent = `Życia: ${gameState.lives}`;
+    speedLabel.textContent = `Prędkość aut: x${getSpeedMultiplier().toFixed(2)}`;
     if (gameState.status === 'lost') {
         statusLabel.textContent = 'Koniec żyć! Naciśnij R.';
     } else if (gameState.status === 'crashed') {
-        statusLabel.textContent = 'Kolizja! Tracisz życie.';
-    } else if (gameState.status === 'won') {
-        statusLabel.textContent = 'Meta! Naciśnij R.';
+        statusLabel.textContent = 'Kolizja! Wracasz do checkpointu.';
     } else {
-        statusLabel.textContent = 'Dotrzyj do ostatniego pasa trawy.';
+        statusLabel.textContent = 'Złote pasy to checkpointy.';
     }
 }
 
@@ -95,12 +102,13 @@ function frame(time) {
     previousTime = time;
     if (!paused) {
         if (gameState.status === 'playing') {
-            updateCars(dt);
+            updateCars(dt * getSpeedMultiplier());
             updateGameState();
         } else if (gameState.status === 'crashed') {
             updateCrash(dt);
         }
     }
+    cameraZ += (scene.player.position[2] - cameraZ) * Math.min(1, dt * 6);
     render();
     updateHud();
     requestAnimationFrame(frame);
@@ -112,6 +120,7 @@ window.addEventListener('keydown', event => {
     if (event.key.toLowerCase() === 'r') {
         if (!event.repeat) {
             restartGame();
+            cameraZ = scene.player.position[2];
             paused = false;
         }
         return;

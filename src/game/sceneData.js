@@ -3,8 +3,7 @@ export const rows = [
     { type: 'grass', z: 0.70 },
     { type: 'road', z: 0.00 },
     {type: 'road', z: -0.70 },
-    { type: 'grass', z: -1.40 },
-    { type: 'grass', z: -2.10, color: [0.90, 0.70, 0.35] }
+    { type: 'grass', z: -1.40, color: [0.90, 0.70, 0.35] } // checkpoint
 ];
 
 export const laneDividers = [
