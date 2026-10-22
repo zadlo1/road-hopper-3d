@@ -13,6 +13,7 @@ const gl = canvas.getContext('webgl2');
 if (!gl) throw new Error('Ta przeglądarka nie udostępnia WebGL2.');
 
 const scoreLabel = document.querySelector('#score');
+const bestLabel = document.querySelector('#best');
 const livesLabel = document.querySelector('#lives');
 const speedLabel = document.querySelector('#speed');
 const statusLabel = document.querySelector('#status');
@@ -82,6 +83,7 @@ function render() {
 
 function updateHud() {
     scoreLabel.textContent = `Punkty: ${gameState.score}`;
+    bestLabel.textContent = `Rekord: ${gameState.bestScore}`;
     livesLabel.textContent = `Życia: ${gameState.lives}`;
     speedLabel.textContent = `Prędkość aut: x${getSpeedMultiplier().toFixed(2)}`;
     if (gameState.status === 'lost') {

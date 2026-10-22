@@ -6,6 +6,7 @@ import {
 export const gameState = {
     status: 'playing', // playing, crashed lub lost
     score: 0,
+    bestScore: 0, // najlepszy wynik - nie jest zerowany przy restarcie
     bestLane: 0,
     lives: 3,
     checkpointLane: 0, // ostatni zaliczony pas trawy
@@ -56,6 +57,9 @@ export function updateGameState() {
     if (lane > gameState.bestLane) {
         gameState.score += (lane - gameState.bestLane) * 10;
         gameState.bestLane = lane;
+        if (gameState.score > gameState.bestScore) {
+            gameState.bestScore = gameState.score;
+        }
     }
     // Pas trawy zaliczony po raz pierwszy staje się nowym checkpointem.
     const row = rows.find(r => Math.abs(r.z - scene.player.position[2]) < 0.001);
