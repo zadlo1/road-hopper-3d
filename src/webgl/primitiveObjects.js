@@ -10,13 +10,13 @@ export function drawRow(gl, planeMesh, uniforms, row) {
 
     drawMesh(gl, planeMesh, uniforms, {
         position: [0.0, GROUND_Y, row.z],
-        scale: [1.8, 1.0, 0.65],
+        scale: [3.2, 1.0, 0.65], // szerokość pola gry
         color
     });
 }
 
 export function drawLaneDivider(gl, planeMesh, uniforms, divider) {
-    const dashCount = 6;
+    const dashCount = 11;
     const dashLength = 0.14;
     const spacing = 0.3;
 

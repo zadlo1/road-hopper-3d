@@ -1,6 +1,6 @@
-import { rows, scene } from './sceneData.js'; 
+import { rows, scene, carEdge, playerLimitX } from './sceneData.js';
 export function updateCars(dt) {
-    const edge = 1.25;
+    const edge = carEdge;
     for (const car of scene.cars) {
         car.position[0] += car.speed * dt;
         if (car.speed > 0 && car.position[0] > edge) {
@@ -14,7 +14,7 @@ export function updateCars(dt) {
 export function movePlayer(key) {
  const p = scene.player.position;
  const stepX = 0.25;
- const limitX = 0.75;
+ const limitX = playerLimitX;
  if (key === 'ArrowLeft') p[0] = Math.max(-limitX, p[0] - stepX);
  if (key === 'ArrowRight') p[0] = Math.min( limitX, p[0] + stepX);
  const lanes = rows.map(row => row.z).sort((a, b) => b - a);

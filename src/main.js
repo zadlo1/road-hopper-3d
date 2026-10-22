@@ -34,8 +34,8 @@ const planeMesh = createMesh(gl, program, planeGeometry);
 const cubeMesh = createMesh(gl, program, cubeGeometry);
 
 const camera = {
-    eye: [0.0, 2.4, 4.0],        // Gdzie stoi kamera? (za graczem, nad planszą)
-    target: [0.0, -0.4, -0.4],   // Na co patrzy? (w głąb planszy)
+    eye: [0.0, 3.6, 5.6],        // Gdzie stoi kamera? (za graczem, nad planszą)
+    target: [0.0, -0.4, -0.6],   // Na co patrzy? (w głąb planszy)
     up: [0, 1, 0],               // Gdzie jest góra obrazu?
     fov: 35                      // Pionowy kąt widzenia w stopniach
 };
@@ -91,7 +91,7 @@ function updateHud() {
     } else if (gameState.status === 'crashed') {
         statusLabel.textContent = 'Kolizja! Wracasz do checkpointu.';
     } else {
-        statusLabel.textContent = 'Złote pasy to checkpointy.';
+        statusLabel.textContent = 'Pasy trawy to checkpointy.';
     }
 }
 

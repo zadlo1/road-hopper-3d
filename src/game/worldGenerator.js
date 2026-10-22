@@ -1,14 +1,18 @@
-import { rows, laneDividers, scene } from './sceneData.js';
+import { rows, laneDividers, scene, carEdge, fieldHalfWidth } from './sceneData.js';
 
 // Generator nieskończonej planszy. Pasy numerujemy od 0 (pole startowe)
-// w głąb sceny. Teren składa się z sekcji: pas trawy (checkpoint),
-// a za nim coraz więcej pasów jezdni: 2, 3, 4, ... (maksymalnie 6).
+// w głąb sceny. Teren składa się z sekcji: strefa trawy (checkpoint,
+// dwa pasy), a za nią coraz więcej pasów jezdni: 2, 3, 4, ... (maksymalnie 6).
 export const startZ = 0.70;
 export const laneSpacing = 0.70;
 export const lookAhead = 10;
 
 const maxRoadsInSection = 6;
-const checkpointColor = [0.90, 0.70, 0.35];
+const grassZoneRows = 2;
+const lightGrass = [0.21, 0.70, 0.29];
+// Drzewa stoją tylko przy krawędziach pola, poza torem gracza (|x| <= 1.0),
+// po jednym na stronę w rzędzie, więc nie nakładają się na siebie ani na postać.
+const treeX = fieldHalfWidth - 0.30;
 const carColors = [
     [0.92, 0.12, 0.13], [0.92, 0.50, 0.80], [0.12, 0.30, 0.90],
     [0.95, 0.55, 0.10], [0.60, 0.20, 0.80], [0.10, 0.70, 0.70],
@@ -31,7 +35,6 @@ function random(min, max) {
     return min + Math.random() * (max - min);
 }
 
-// Kopia danych z sceneData.js - do niej wracamy przy restarcie.
 const initial = structuredClone({
     rows,
     laneDividers,
@@ -40,45 +43,58 @@ const initial = structuredClone({
     autumnTrees: scene.autumnTrees
 });
 
-// Sekcja 0 (2 pasy jezdni) jest zapisana w sceneData.js,
-// generowanie zaczyna się od kolejnego checkpointu (sekcja 1).
+// Sekcja 0 (2 pasy jezdni i strefa trawy za nimi) jest zapisana w sceneData.js,
+// generowanie zaczyna się od jezdni sekcji 1.
 let nextIndex;
 let section;
 let roadsLeft;
+let grassLeft;
 
 function resetState() {
-    nextIndex = initial.rows.length;
+    nextIndex = Math.max(...initial.rows.map(row => laneIndex(row.z))) + 1;
     section = 1;
     roadsLeft = roadsInSection(section);
+    grassLeft = 0;
 }
 
 function addCars(z, index) {
+    // Wszystkie auta na pasie jadą z tą samą prędkością i są równo rozstawione,
+    // dzięki czemu nigdy się nie nakładają.
     const direction = index % 2 === 1 ? 1 : -1;
-    const count = section >= 3 ? 3 : 2;
-    const width = 2.5;
+    const speed = direction * random(0.22, 0.45);
+    const count = section >= 3 ? 4 : 3;
+    const width = carEdge * 2;
     for (let i = 0; i < count; i++) {
         scene.cars.push({
-            position: [-1.25 + (i + random(0.2, 0.8)) * width / count, 0.0, z],
+            position: [-carEdge + (i + 0.5) * width / count + random(-0.1, 0.1), 0.0, z],
             color: carColors[Math.floor(Math.random() * carColors.length)],
-            speed: direction * random(0.22, 0.45)
+            speed
         });
     }
 }
 
 function addTrees(z) {
-    const count = 1 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < count; i++) {
-        const side = Math.random() < 0.5 ? -1 : 1;
-        const tree = { position: [side * random(0.60, 0.85), 0.0, z] };
+    for (const side of [-1, 1]) {
+        if (Math.random() < 0.25) continue;
+        const tree = { position: [side * treeX, 0.0, z] };
         if (Math.random() < 0.35) scene.autumnTrees.push(tree);
         else scene.trees.push(tree);
     }
 }
 
+function addGrass(z) {
+    const lighter = grassLeft === 1;
+    rows.push(lighter ? { type: 'grass', z, color: lightGrass } : { type: 'grass', z });
+    addTrees(z);
+}
+
 function addRow() {
     const index = nextIndex++;
     const z = laneZ(index);
-    if (roadsLeft > 0) {
+    if (grassLeft > 0) {
+        addGrass(z);
+        grassLeft--;
+    } else if (roadsLeft > 0) {
         const previous = rows[rows.length - 1];
         rows.push({ type: 'road', z });
         if (previous && previous.type === 'road') {
@@ -87,10 +103,12 @@ function addRow() {
         addCars(z, index);
         roadsLeft--;
     } else {
-        rows.push({ type: 'grass', z, color: checkpointColor });
-        addTrees(z);
+        // Początek nowej sekcji: strefa trawy, potem więcej pasów jezdni.
         section++;
         roadsLeft = roadsInSection(section);
+        grassLeft = grassZoneRows;
+        addGrass(z);
+        grassLeft--;
     }
 }
 
