@@ -3,8 +3,12 @@ import { rows, scene } from './sceneData.js';
 export const gameState = {
     status: 'playing', // playing, lost lub won
     score: 0,
-    bestLane: 0
+    bestLane: 0,
+    lives: 3,
+    crashTimer: 0 // czas (w sekundach) do powrotu na start po kolizji
 };
+
+const crashDelay = 1.0;
 
 const startPlayer = [...scene.player.position];
 const startCars = scene.cars.map(car => [...car.position]);
@@ -26,7 +30,14 @@ export function checkCollision() {
 export function updateGameState() {
     if (gameState.status !== 'playing') return;
     if (checkCollision()) {
-        gameState.status = 'lost';
+        gameState.lives--;
+        if (gameState.lives <= 0) {
+            gameState.status = 'lost';
+        } else {
+            // Scena zostaje zatrzymana, żeby kolizja była widoczna.
+            gameState.status = 'crashed';
+            gameState.crashTimer = crashDelay;
+        }
         return;
     }
     const lane = lanes.findIndex(z =>
@@ -41,6 +52,16 @@ export function updateGameState() {
     }
 }
 
+export function updateCrash(dt) {
+    if (gameState.status !== 'crashed') return;
+    gameState.crashTimer -= dt;
+    if (gameState.crashTimer <= 0) {
+        gameState.crashTimer = 0;
+        scene.player.position.splice(0, 3, ...startPlayer);
+        gameState.status = 'playing';
+    }
+}
+
 export function restartGame() {
     scene.player.position.splice(0, 3, ...startPlayer);
     scene.cars.forEach((car, index) => {
@@ -49,4 +70,6 @@ export function restartGame() {
     gameState.status = 'playing';
     gameState.score = 0;
     gameState.bestLane = 0;
+    gameState.lives = 3;
+    gameState.crashTimer = 0;
 }

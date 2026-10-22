@@ -1,7 +1,7 @@
 import { mat4 } from 'gl-matrix';
 import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, laneDividers, scene } from './game/sceneData.js';
-import { gameState, updateGameState, restartGame } from './game/gameRules.js';
+import { gameState, updateGameState, updateCrash, restartGame } from './game/gameRules.js';
 import {
     createProgram, vertexShaderSource, fragmentShaderSource,
     createMesh, planeGeometry, cubeGeometry,
@@ -13,6 +13,7 @@ const gl = canvas.getContext('webgl2');
 if (!gl) throw new Error('Ta przeglądarka nie udostępnia WebGL2.');
 
 const scoreLabel = document.querySelector('#score');
+const livesLabel = document.querySelector('#lives');
 const statusLabel = document.querySelector('#status');
 
 const program = createProgram(gl, vertexShaderSource, fragmentShaderSource);
@@ -73,8 +74,11 @@ function render() {
 
 function updateHud() {
     scoreLabel.textContent = `Punkty: ${gameState.score}`;
+    livesLabel.textContent = `Życia: ${gameState.lives}`;
     if (gameState.status === 'lost') {
-        statusLabel.textContent = 'Kolizja! Naciśnij R.';
+        statusLabel.textContent = 'Koniec żyć! Naciśnij R.';
+    } else if (gameState.status === 'crashed') {
+        statusLabel.textContent = 'Kolizja! Tracisz życie.';
     } else if (gameState.status === 'won') {
         statusLabel.textContent = 'Meta! Naciśnij R.';
     } else {
@@ -89,9 +93,13 @@ function frame(time) {
         ? 0
         : Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
-    if (!paused && gameState.status === 'playing') {
-        updateCars(dt);
-        updateGameState();
+    if (!paused) {
+        if (gameState.status === 'playing') {
+            updateCars(dt);
+            updateGameState();
+        } else if (gameState.status === 'crashed') {
+            updateCrash(dt);
+        }
     }
     render();
     updateHud();
