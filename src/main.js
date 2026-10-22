@@ -1,6 +1,7 @@
 import { mat4 } from 'gl-matrix';
 import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, laneDividers, scene } from './game/sceneData.js';
+import { gameState, updateGameState, restartGame } from './game/gameRules.js';
 import {
     createProgram, vertexShaderSource, fragmentShaderSource,
     createMesh, planeGeometry, cubeGeometry,
@@ -10,6 +11,9 @@ import {
 const canvas = document.querySelector('#gameCanvas');
 const gl = canvas.getContext('webgl2');
 if (!gl) throw new Error('Ta przeglądarka nie udostępnia WebGL2.');
+
+const scoreLabel = document.querySelector('#score');
+const statusLabel = document.querySelector('#status');
 
 const program = createProgram(gl, vertexShaderSource, fragmentShaderSource);
 gl.useProgram(program);
@@ -67,6 +71,17 @@ function render() {
     for (const divider of laneDividers) drawLaneDivider(gl, planeMesh, uniforms, divider);
 }
 
+function updateHud() {
+    scoreLabel.textContent = `Punkty: ${gameState.score}`;
+    if (gameState.status === 'lost') {
+        statusLabel.textContent = 'Kolizja! Naciśnij R.';
+    } else if (gameState.status === 'won') {
+        statusLabel.textContent = 'Meta! Naciśnij R.';
+    } else {
+        statusLabel.textContent = 'Dotrzyj do ostatniego pasa trawy.';
+    }
+}
+
 let previousTime = null;
 let paused = false;
 function frame(time) {
@@ -74,22 +89,29 @@ function frame(time) {
         ? 0
         : Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
-    if (!paused) {
+    if (!paused && gameState.status === 'playing') {
         updateCars(dt);
+        updateGameState();
     }
     render();
+    updateHud();
     requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 window.addEventListener('resize', render);
 
 window.addEventListener('keydown', event => {
+    if (event.code === 'KeyR') {
+        restartGame();
+        paused = false;
+        return;
+    }
     if (event.code === 'Space') {
         if (!event.repeat) paused = !paused;
         return;
     }
     if (!event.key.startsWith('Arrow')) return;
     event.preventDefault();
-    if (event.repeat || paused) return;
+    if (event.repeat || paused || gameState.status !== 'playing') return;
     movePlayer(event.key);
-}); 
+});
