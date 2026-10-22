@@ -101,9 +101,11 @@ requestAnimationFrame(frame);
 window.addEventListener('resize', render);
 
 window.addEventListener('keydown', event => {
-    if (event.code === 'KeyR') {
-        restartGame();
-        paused = false;
+    if (event.key.toLowerCase() === 'r') {
+        if (!event.repeat) {
+            restartGame();
+            paused = false;
+        }
         return;
     }
     if (event.code === 'Space') {

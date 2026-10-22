@@ -41,15 +41,10 @@ export function updateGameState() {
     }
 }
 
-// Przywraca początkowy układ sceny i zeruje stan gry.
 export function restartGame() {
-    scene.player.position[0] = startPlayer[0];
-    scene.player.position[1] = startPlayer[1];
-    scene.player.position[2] = startPlayer[2];
-    scene.cars.forEach((car, i) => {
-        car.position[0] = startCars[i][0];
-        car.position[1] = startCars[i][1];
-        car.position[2] = startCars[i][2];
+    scene.player.position.splice(0, 3, ...startPlayer);
+    scene.cars.forEach((car, index) => {
+        car.position.splice(0, 3, ...startCars[index]);
     });
     gameState.status = 'playing';
     gameState.score = 0;
