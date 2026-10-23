@@ -1,27 +1,27 @@
 import * as THREE from 'three';
-import { rows, scene as gameScene } from '../game/sceneData.js';
+import { rows, scene as gameScene, carEdge } from '../game/sceneData.js';
 import { makeInstance } from './modelLoader.js';
 
 export const GROUND_Y = -0.45;
 
 export const objects = {
     playerRoot: null,
+    rows: [],
     cars: [],
     trees: []
 };
 
-export function createBasicObjects(scene3D) {
-    const rowGeometry = new THREE.BoxGeometry(1.8, 0.04, 0.65);
+// Szerokość pasa obejmuje cały tor jazdy aut (od -carEdge do carEdge).
+const rowGeometry = new THREE.BoxGeometry(carEdge * 2, 0.04, 0.65);
+const roadMaterial = new THREE.MeshBasicMaterial({ color: 0x30323a });
+const grassMaterial = new THREE.MeshBasicMaterial({ color: 0x2ba344 });
 
-    for (const row of rows) {
-        const color = row.type === 'road' ? 0x30323a : 0x2ba344;
-        const rowMesh = new THREE.Mesh(
-            rowGeometry,
-            new THREE.MeshBasicMaterial({ color })
-        );
-        rowMesh.position.set(0, GROUND_Y - 0.02, row.z);
-        scene3D.add(rowMesh);
-    }
+let sceneRef = null;
+let carTemplateRef = null;
+let treeTemplateRef = null;
+
+export function createBasicObjects(scene3D) {
+    sceneRef = scene3D;
 
     const playerRoot = new THREE.Group();
     const yellow = new THREE.MeshBasicMaterial({ color: 0xffbf20 });
@@ -44,48 +44,49 @@ export function createBasicObjects(scene3D) {
 }
 
 export function addModels(scene3D, carTemplate, treeTemplate) {
-    for (const car of gameScene.cars) {
-        const root = makeInstance(carTemplate, 0.40);
-        root.rotation.y = car.speed > 0 ? -Math.PI / 2 : Math.PI / 2;
-        scene3D.add(root);
-        objects.cars.push(root);
-    }
+    sceneRef = scene3D;
+    carTemplateRef = carTemplate;
+    treeTemplateRef = treeTemplate;
+}
 
-    for (const tree of gameScene.trees) {
-        const root = makeInstance(treeTemplate, 0.70);
-        scene3D.add(root);
-        objects.trees.push(root);
+// Dopasowuje liczbę obiektów Three.js do liczby obiektów w danych gry
+// (świat jest generowany i usuwany w trakcie gry).
+function resizePool(pool, count, create) {
+    while (pool.length < count) {
+        const obj = create();
+        sceneRef.add(obj);
+        pool.push(obj);
+    }
+    while (pool.length > count) {
+        sceneRef.remove(pool.pop());
     }
 }
 
 export function syncObjects() {
     // Pozycja gracza
     const p = gameScene.player.position;
-    objects.playerRoot.position.set(
-        p[0],
-        GROUND_Y + p[1],
-        p[2]
-    );
+    objects.playerRoot.position.set(p[0], GROUND_Y + p[1], p[2]);
 
-    // Pozycje samochodów
-    gameScene.cars.forEach((car, i) => {
-        if (!objects.cars[i]) return;
-        const v = car.position;
-        objects.cars[i].position.set(
-            v[0],
-            GROUND_Y + v[1],
-            v[2]
-        );
+    // Pasy trawy i drogi
+    resizePool(objects.rows, rows.length, () => new THREE.Mesh(rowGeometry, grassMaterial));
+    rows.forEach((row, i) => {
+        const mesh = objects.rows[i];
+        mesh.material = row.type === 'road' ? roadMaterial : grassMaterial;
+        mesh.position.set(0, GROUND_Y - 0.02, row.z);
     });
 
-    // Pozycje drzew
+    // Samochody
+    resizePool(objects.cars, gameScene.cars.length, () => makeInstance(carTemplateRef, 0.40));
+    gameScene.cars.forEach((car, i) => {
+        const v = car.position;
+        objects.cars[i].position.set(v[0], GROUND_Y + v[1], v[2]);
+        objects.cars[i].rotation.y = car.speed > 0 ? -Math.PI / 2 : Math.PI / 2;
+    });
+
+    // Drzewa
+    resizePool(objects.trees, gameScene.trees.length, () => makeInstance(treeTemplateRef, 0.70));
     gameScene.trees.forEach((tree, i) => {
-        if (!objects.trees[i]) return;
         const v = tree.position;
-        objects.trees[i].position.set(
-            v[0],
-            GROUND_Y + v[1],
-            v[2]
-        );
+        objects.trees[i].position.set(v[0], GROUND_Y + v[1], v[2]);
     });
 }

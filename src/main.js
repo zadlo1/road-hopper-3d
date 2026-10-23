@@ -24,6 +24,11 @@ const camera3D = new THREE.OrthographicCamera(-3, 3, 2.2, -2.2, 0.1, 100);
 camera3D.position.set(0, 2.4, 3.2);
 camera3D.lookAt(0, -0.2, -0.35);
 
+// Kamera podąża za graczem wzdłuż osi Z, zachowując początkowe przesunięcie.
+const eyeOffsetZ = camera3D.position.z - scene.player.position[2];
+const targetOffsetZ = -0.35 - scene.player.position[2];
+let cameraZ = scene.player.position[2];
+
 scene3D.add(new THREE.AmbientLight(0xffffff, 1.5));
 const light = new THREE.DirectionalLight(0xffffff, 2.0);
 light.position.set(-2, 5, 4);
@@ -40,6 +45,8 @@ function render() {
     const w = Math.max(1, canvas.clientWidth);
     const h = Math.max(1, canvas.clientHeight);
     renderer3D.setSize(w, h, false);
+    camera3D.position.z = cameraZ + eyeOffsetZ;
+    camera3D.lookAt(0, -0.2, cameraZ + targetOffsetZ);
     const zoom = 2.2, aspect = w / h;
     camera3D.left = -zoom * aspect;
     camera3D.right = zoom * aspect;
@@ -79,6 +86,7 @@ function frame(time) {
             updateCrash(dt);
         }
     }
+    cameraZ += (scene.player.position[2] - cameraZ) * Math.min(1, dt * 6);
     render();
     updateHud();
     requestAnimationFrame(frame);
@@ -104,6 +112,7 @@ window.addEventListener('keydown', event => {
     if (event.key.toLowerCase() === 'r') {
         if (!event.repeat) {
             restartGame();
+            cameraZ = scene.player.position[2];
             paused = false;
         }
         return;
