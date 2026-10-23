@@ -32,7 +32,7 @@ Zadania domowe znajdują się na końcu instrukcji PDF. Projekt oddaj jako archi
 
 ## Modele 3D i atrybucja
 
-Modele samochodów i drzew pochodzą z serwisu [Poly Pizza](https://poly.pizza) i są udostępnione na licencji [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Modele samochodów, drzew i postaci gracza pochodzą z serwisu [Poly Pizza](https://poly.pizza) i są udostępnione na licencji [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 | Plik | Model | Autor | Licencja |
 |---|---|---|---|
@@ -41,3 +41,4 @@ Modele samochodów i drzew pochodzą z serwisu [Poly Pizza](https://poly.pizza) 
 | `car3` | [Police Car](https://poly.pizza/m/BwwnUrWGmV) | [Quaternius](https://poly.pizza/u/Quaternius) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `tree` | [Tree-2](https://poly.pizza/m/cRipmFHCEVU) | [Marc Solà](https://poly.pizza/u/Marc%20Sol%C3%A0) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `pinetree` | [Pine Tree](https://poly.pizza/m/2Qo-fmVKuSG) | [Danni Bittman](https://poly.pizza/u/Danni%20Bittman) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `scooter` | [Scooter](https://poly.pizza/m/5FDNl4MP9H3) | [Julien Savoie](https://poly.pizza/u/Julien%20Savoie) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |

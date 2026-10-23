@@ -104,7 +104,8 @@ previewTree.position.set(0.45, -0.45, 0);
 scene3D.add(previewTree);
 
 scene3D.remove(previewCar, previewTree);
-addModels(scene3D, carTemplate, treeTemplate);
+const playerTemplate = await loadTemplate('/models/scooter.glb');
+addModels(scene3D, carTemplate, treeTemplate, playerTemplate);
 
 requestAnimationFrame(frame);
 

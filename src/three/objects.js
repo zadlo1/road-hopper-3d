@@ -43,10 +43,20 @@ export function createBasicObjects(scene3D) {
     objects.playerRoot = playerRoot;
 }
 
-export function addModels(scene3D, carTemplate, treeTemplate) {
+const PLAYER_ROTATION_Y = Math.PI;
+const PLAYER_SIZE = 0.30;
+
+export function addModels(scene3D, carTemplate, treeTemplate, playerTemplate) {
     sceneRef = scene3D;
     carTemplateRef = carTemplate;
     treeTemplateRef = treeTemplate;
+
+    // Zastąpienie prostej postaci z brył modelem 3D.
+    scene3D.remove(objects.playerRoot);
+    const playerRoot = makeInstance(playerTemplate, PLAYER_SIZE);
+    playerRoot.rotation.y = PLAYER_ROTATION_Y;
+    scene3D.add(playerRoot);
+    objects.playerRoot = playerRoot;
 }
 
 // Dopasowuje liczbę obiektów Three.js do liczby obiektów w danych gry
