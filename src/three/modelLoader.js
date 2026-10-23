@@ -26,3 +26,13 @@ export function makeInstance(template, targetSize) {
     root.add(model);
     return root; // zwrócenie punktu odniesienia hierarchii całej grupy
 }
+
+export function countTriangles(model) {
+    let triangles = 0;
+    model.traverse(part => {
+        if (!part.isMesh) return;
+        const g = part.geometry;
+        triangles += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    });
+    return triangles;
+}

@@ -3,6 +3,7 @@ import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, scene } from './game/sceneData.js';
 import { gameState, updateGameState, updateCrash, restartGame, getSpeedMultiplier } from './game/gameRules.js';
 import { loadTemplate, makeInstance } from './three/modelLoader.js';
+import { createBasicObjects } from './three/objects.js';
 
 const canvas = document.querySelector('#gameCanvas');
 
@@ -14,6 +15,7 @@ const statusLabel = document.querySelector('#status');
 
 const scene3D = new THREE.Scene();
 scene3D.background = new THREE.Color(0x141b26);
+createBasicObjects(scene3D);
 
 const renderer3D = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
