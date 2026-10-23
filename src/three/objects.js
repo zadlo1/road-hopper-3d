@@ -43,8 +43,29 @@ export function createBasicObjects(scene3D) {
     objects.playerRoot = playerRoot;
 }
 
-const PLAYER_ROTATION_Y = Math.PI;
+// Orientacja modelu gracza - jeśli patrzy w złą stronę, zmień kąt (w radianach).
+const PLAYER_ROTATION_Y = 0;
 const PLAYER_SIZE = 0.30;
+
+// Płynność animacji gracza (im większa wartość, tym szybsze dojście do celu).
+const MOVE_SMOOTHING = 20;
+const TURN_SMOOTHING = 18;
+
+// Kąt obrotu względem kierunku "do przodu" (w głąb planszy, -Z) dla każdej strzałki.
+const DIRECTION_ANGLES = {
+    ArrowUp: 0,
+    ArrowLeft: Math.PI / 2,
+    ArrowDown: Math.PI,
+    ArrowRight: -Math.PI / 2
+};
+
+let targetYaw = PLAYER_ROTATION_Y;
+let lastSyncTime = performance.now();
+
+export function setPlayerDirection(key) {
+    if (!(key in DIRECTION_ANGLES)) return;
+    targetYaw = PLAYER_ROTATION_Y + DIRECTION_ANGLES[key];
+}
 
 export function addModels(scene3D, carTemplate, treeTemplate, playerTemplate) {
     sceneRef = scene3D;
@@ -54,7 +75,9 @@ export function addModels(scene3D, carTemplate, treeTemplate, playerTemplate) {
     // Zastąpienie prostej postaci z brył modelem 3D.
     scene3D.remove(objects.playerRoot);
     const playerRoot = makeInstance(playerTemplate, PLAYER_SIZE);
-    playerRoot.rotation.y = PLAYER_ROTATION_Y;
+    playerRoot.rotation.y = targetYaw;
+    const start = gameScene.player.position;
+    playerRoot.position.set(start[0], GROUND_Y + start[1], start[2]);
     scene3D.add(playerRoot);
     objects.playerRoot = playerRoot;
 }
@@ -74,8 +97,29 @@ function resizePool(pool, count, create) {
 
 export function syncObjects() {
     // Pozycja gracza
+    const now = performance.now();
+    const dt = Math.min((now - lastSyncTime) / 1000, 0.05);
+    lastSyncTime = now;
+
     const p = gameScene.player.position;
-    objects.playerRoot.position.set(p[0], GROUND_Y + p[1], p[2]);
+    const root = objects.playerRoot;
+    const dx = p[0] - root.position.x;
+    const dy = GROUND_Y + p[1] - root.position.y;
+    const dz = p[2] - root.position.z;
+    if (Math.hypot(dx, dy, dz) > 1.2) {
+        // Duży skok (powrót na checkpoint, restart) - bez płynnego dojazdu.
+        root.position.set(p[0], GROUND_Y + p[1], p[2]);
+    } else {
+        const k = 1 - Math.exp(-dt * MOVE_SMOOTHING);
+        root.position.x += dx * k;
+        root.position.y += dy * k;
+        root.position.z += dz * k;
+    }
+
+    // Obrót po najkrótszej drodze w stronę docelowego kąta.
+    let diff = targetYaw - root.rotation.y;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    root.rotation.y += diff * (1 - Math.exp(-dt * TURN_SMOOTHING));
 
     // Pasy trawy i drogi
     resizePool(objects.rows, rows.length, () => new THREE.Mesh(rowGeometry, grassMaterial));

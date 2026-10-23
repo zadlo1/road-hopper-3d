@@ -3,7 +3,7 @@ import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, scene } from './game/sceneData.js';
 import { gameState, updateGameState, updateCrash, restartGame, getSpeedMultiplier } from './game/gameRules.js';
 import { loadTemplate, makeInstance } from './three/modelLoader.js';
-import { createBasicObjects, addModels, syncObjects } from './three/objects.js';
+import { createBasicObjects, addModels, syncObjects, setPlayerDirection } from './three/objects.js';
 
 const canvas = document.querySelector('#gameCanvas');
 
@@ -114,6 +114,7 @@ window.addEventListener('keydown', event => {
         if (!event.repeat) {
             restartGame();
             cameraZ = scene.player.position[2];
+            setPlayerDirection('ArrowUp');
             paused = false;
         }
         return;
@@ -126,4 +127,5 @@ window.addEventListener('keydown', event => {
     event.preventDefault();
     if (event.repeat || paused || gameState.status !== 'playing') return;
     movePlayer(event.key);
+    setPlayerDirection(event.key);
 });
