@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, scene } from './game/sceneData.js';
 import { gameState, updateGameState, updateCrash, restartGame, getSpeedMultiplier } from './game/gameRules.js';
+import { loadTemplate, makeInstance } from './three/modelLoader.js';
 
 const canvas = document.querySelector('#gameCanvas');
 
@@ -20,6 +21,11 @@ renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const camera3D = new THREE.OrthographicCamera(-3, 3, 2.2, -2.2, 0.1, 100);
 camera3D.position.set(0, 2.4, 3.2);
 camera3D.lookAt(0, -0.2, -0.35);
+
+scene3D.add(new THREE.AmbientLight(0xffffff, 1.5));
+const light = new THREE.DirectionalLight(0xffffff, 2.0);
+light.position.set(-2, 5, 4);
+scene3D.add(light);
 
 const testBox = new THREE.Mesh(
     new THREE.BoxGeometry(0.25, 0.25, 0.25),
@@ -70,9 +76,16 @@ function frame(time) {
             updateCrash(dt);
         }
     }
+    render();
     updateHud();
     requestAnimationFrame(frame);
 }
+const carTemplate = await loadTemplate('/models/car1.glb');
+const previewCar = makeInstance(carTemplate, 0.40);
+previewCar.position.set(0, -0.45, 0);
+scene3D.add(previewCar);
+scene3D.remove(testBox);
+
 requestAnimationFrame(frame);
 
 window.addEventListener('keydown', event => {
