@@ -46,7 +46,7 @@ export function createBasicObjects(scene3D) {
 export function addModels(scene3D, carTemplate, treeTemplate) {
     for (const car of gameScene.cars) {
         const root = makeInstance(carTemplate, 0.40);
-        root.rotation.y = car.speed > 0 ? Math.PI / 2 : -Math.PI / 2;
+        root.rotation.y = car.speed > 0 ? -Math.PI / 2 : Math.PI / 2;
         scene3D.add(root);
         objects.cars.push(root);
     }
