@@ -29,3 +29,13 @@ Jeżeli PowerShell blokuje `npm.ps1`, uruchom `npm.cmd install` i `npm.cmd run d
 ## Oddanie
 
 Zadania domowe znajdują się na końcu instrukcji PDF. Projekt oddaj jako archiwum ZIP **bez katalogu `node_modules`**, a sprawozdanie jako osobny PDF.
+
+## Modele 3D i atrybucja
+
+Modele samochodów pochodzą z serwisu [Poly Pizza](https://poly.pizza) i są udostępnione na licencji [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+| Plik | Model | Autor | Licencja |
+|---|---|---|---|
+| `car1` | [Red Car](https://poly.pizza/m/dVLJ5CjB0h) | [J-Toastie](https://poly.pizza/u/J-Toastie) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `car2` | [Car](https://poly.pizza/m/75h3mi6uHuC) | [Poly by Google](https://poly.pizza/u/Poly%20by%20Google) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `car3` | [Police Car](https://poly.pizza/m/BwwnUrWGmV) | [Quaternius](https://poly.pizza/u/Quaternius) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
