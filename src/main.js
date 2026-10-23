@@ -28,6 +28,19 @@ const testBox = new THREE.Mesh(
 testBox.position.set(0, -0.25, 0.70);
 scene3D.add(testBox);
 
+function render() {
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    renderer3D.setSize(w, h, false);
+    const zoom = 2.2, aspect = w / h;
+    camera3D.left = -zoom * aspect;
+    camera3D.right = zoom * aspect;
+    camera3D.top = zoom;
+    camera3D.bottom = -zoom;
+    camera3D.updateProjectionMatrix();
+    renderer3D.render(scene3D, camera3D);
+}
+
 function updateHud() {
     scoreLabel.textContent = `Punkty: ${gameState.score}`;
     bestLabel.textContent = `Rekord: ${gameState.bestScore}`;
