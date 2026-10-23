@@ -21,6 +21,13 @@ const camera3D = new THREE.OrthographicCamera(-3, 3, 2.2, -2.2, 0.1, 100);
 camera3D.position.set(0, 2.4, 3.2);
 camera3D.lookAt(0, -0.2, -0.35);
 
+const testBox = new THREE.Mesh(
+    new THREE.BoxGeometry(0.25, 0.25, 0.25),
+    new THREE.MeshBasicMaterial({ color: 0xffbf20 })
+);
+testBox.position.set(0, -0.25, 0.70);
+scene3D.add(testBox);
+
 function updateHud() {
     scoreLabel.textContent = `Punkty: ${gameState.score}`;
     bestLabel.textContent = `Rekord: ${gameState.bestScore}`;
