@@ -86,6 +86,12 @@ previewCar.position.set(0, -0.45, 0);
 scene3D.add(previewCar);
 scene3D.remove(testBox);
 
+const treeTemplate = await loadTemplate('/models/tree.glb');
+const previewTree = makeInstance(treeTemplate, 0.70);
+previewCar.position.x = -0.45;
+previewTree.position.set(0.45, -0.45, 0);
+scene3D.add(previewTree);
+
 requestAnimationFrame(frame);
 
 window.addEventListener('keydown', event => {
