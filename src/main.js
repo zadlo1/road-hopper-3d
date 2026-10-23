@@ -20,13 +20,13 @@ createBasicObjects(scene3D);
 const renderer3D = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-const camera3D = new THREE.OrthographicCamera(-3, 3, 2.2, -2.2, 0.1, 100);
-camera3D.position.set(0, 2.4, 3.2);
-camera3D.lookAt(0, -0.2, -0.35);
+const camera3D = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+camera3D.position.set(0, 3.6, 5.6);
+camera3D.lookAt(0, -0.4, -0.6);
 
 // Kamera podąża za graczem wzdłuż osi Z, zachowując początkowe przesunięcie.
 const eyeOffsetZ = camera3D.position.z - scene.player.position[2];
-const targetOffsetZ = -0.35 - scene.player.position[2];
+const targetOffsetZ = -0.6 - scene.player.position[2];
 let cameraZ = scene.player.position[2];
 
 scene3D.add(new THREE.AmbientLight(0xffffff, 1.5));
@@ -46,12 +46,8 @@ function render() {
     const h = Math.max(1, canvas.clientHeight);
     renderer3D.setSize(w, h, false);
     camera3D.position.z = cameraZ + eyeOffsetZ;
-    camera3D.lookAt(0, -0.2, cameraZ + targetOffsetZ);
-    const zoom = 2.2, aspect = w / h;
-    camera3D.left = -zoom * aspect;
-    camera3D.right = zoom * aspect;
-    camera3D.top = zoom;
-    camera3D.bottom = -zoom;
+    camera3D.lookAt(0, -0.4, cameraZ + targetOffsetZ);
+    camera3D.aspect = w / h;
     camera3D.updateProjectionMatrix();
     syncObjects();
     renderer3D.render(scene3D, camera3D);
