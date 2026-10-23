@@ -42,3 +42,50 @@ export function createBasicObjects(scene3D) {
     scene3D.add(playerRoot);
     objects.playerRoot = playerRoot;
 }
+
+export function addModels(scene3D, carTemplate, treeTemplate) {
+    for (const car of gameScene.cars) {
+        const root = makeInstance(carTemplate, 0.40);
+        root.rotation.y = car.speed > 0 ? Math.PI / 2 : -Math.PI / 2;
+        scene3D.add(root);
+        objects.cars.push(root);
+    }
+
+    for (const tree of gameScene.trees) {
+        const root = makeInstance(treeTemplate, 0.70);
+        scene3D.add(root);
+        objects.trees.push(root);
+    }
+}
+
+export function syncObjects() {
+    // Pozycja gracza
+    const p = gameScene.player.position;
+    objects.playerRoot.position.set(
+        p[0],
+        GROUND_Y + p[1],
+        p[2]
+    );
+
+    // Pozycje samochodów
+    gameScene.cars.forEach((car, i) => {
+        if (!objects.cars[i]) return;
+        const v = car.position;
+        objects.cars[i].position.set(
+            v[0],
+            GROUND_Y + v[1],
+            v[2]
+        );
+    });
+
+    // Pozycje drzew
+    gameScene.trees.forEach((tree, i) => {
+        if (!objects.trees[i]) return;
+        const v = tree.position;
+        objects.trees[i].position.set(
+            v[0],
+            GROUND_Y + v[1],
+            v[2]
+        );
+    });
+}

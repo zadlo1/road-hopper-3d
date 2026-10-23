@@ -3,7 +3,7 @@ import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, scene } from './game/sceneData.js';
 import { gameState, updateGameState, updateCrash, restartGame, getSpeedMultiplier } from './game/gameRules.js';
 import { loadTemplate, makeInstance } from './three/modelLoader.js';
-import { createBasicObjects } from './three/objects.js';
+import { createBasicObjects, addModels, syncObjects } from './three/objects.js';
 
 const canvas = document.querySelector('#gameCanvas');
 
@@ -46,6 +46,7 @@ function render() {
     camera3D.top = zoom;
     camera3D.bottom = -zoom;
     camera3D.updateProjectionMatrix();
+    syncObjects();
     renderer3D.render(scene3D, camera3D);
 }
 
@@ -93,6 +94,9 @@ const previewTree = makeInstance(treeTemplate, 0.70);
 previewCar.position.x = -0.45;
 previewTree.position.set(0.45, -0.45, 0);
 scene3D.add(previewTree);
+
+scene3D.remove(previewCar, previewTree);
+addModels(scene3D, carTemplate, treeTemplate);
 
 requestAnimationFrame(frame);
 
