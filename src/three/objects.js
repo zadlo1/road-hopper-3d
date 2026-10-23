@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rows, scene as gameScene, carEdge } from '../game/sceneData.js';
+import { rows, laneDividers, scene as gameScene, carEdge } from '../game/sceneData.js';
 import { makeInstance } from './modelLoader.js';
 
 export const GROUND_Y = -0.45;
@@ -7,13 +7,18 @@ export const GROUND_Y = -0.45;
 export const objects = {
     playerRoot: null,
     rows: [],
+    dividers: [],
     cars: [],
     trees: []
 };
 
 // Szerokość pasa obejmuje cały tor jazdy aut (od -carEdge do carEdge).
 const rowGeometry = new THREE.BoxGeometry(carEdge * 2, 0.04, 0.65);
+// Pasy jezdni mają pełną głębokość (0.70), żeby dwa pasy ruchu tworzyły ciągłą drogę.
+const roadGeometry = new THREE.BoxGeometry(carEdge * 2, 0.04, 0.70);
 const roadMaterial = new THREE.MeshBasicMaterial({ color: 0x30323a });
+const dashMaterial = new THREE.MeshBasicMaterial({ color: 0xf2f2f2 });
+const dashGeometry = new THREE.BoxGeometry(0.2, 0.01, 0.04);
 const grassMaterial = new THREE.MeshBasicMaterial({ color: 0x2ba344 });
 
 let sceneRef = null;
@@ -82,6 +87,19 @@ export function addModels(scene3D, carTemplate, treeTemplate, playerTemplate) {
     objects.playerRoot = playerRoot;
 }
 
+// Przerywana linia oddzielająca dwa pasy ruchu.
+function createDivider() {
+    const group = new THREE.Group();
+    const step = 0.35;
+    const count = Math.floor((carEdge * 2) / step);
+    for (let i = 0; i < count; i++) {
+        const dash = new THREE.Mesh(dashGeometry, dashMaterial);
+        dash.position.x = -carEdge + (i + 0.5) * step;
+        group.add(dash);
+    }
+    return group;
+}
+
 // Dopasowuje liczbę obiektów Three.js do liczby obiektów w danych gry
 // (świat jest generowany i usuwany w trakcie gry).
 function resizePool(pool, count, create) {
@@ -125,8 +143,16 @@ export function syncObjects() {
     resizePool(objects.rows, rows.length, () => new THREE.Mesh(rowGeometry, grassMaterial));
     rows.forEach((row, i) => {
         const mesh = objects.rows[i];
-        mesh.material = row.type === 'road' ? roadMaterial : grassMaterial;
+        const isRoad = row.type === 'road';
+        mesh.geometry = isRoad ? roadGeometry : rowGeometry;
+        mesh.material = isRoad ? roadMaterial : grassMaterial;
         mesh.position.set(0, GROUND_Y - 0.02, row.z);
+    });
+
+    // Linie podziału między pasami ruchu
+    resizePool(objects.dividers, laneDividers.length, createDivider);
+    laneDividers.forEach((divider, i) => {
+        objects.dividers[i].position.set(0, GROUND_Y + 0.005, divider.z);
     });
 
     // Samochody
