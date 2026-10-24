@@ -10,12 +10,15 @@ export const lookAhead = 10;
 const maxRoadsInSection = 6;
 const grassZoneRows = 2;
 const lightGrass = [0.21, 0.70, 0.29];
-// Drzewa pojawiają się w losowych kolumnach siatki (co 0.25) na pasach trawy
-// i blokują ruch gracza. W całej strefie trawy jedna kolumna jest zawsze wolna,
-// dzięki czemu przejście nigdy nie jest zablokowane.
+// Na każdą strefę trawy (checkpoint, dwa pasy) przypada treesPerZone drzew
+// w losowych kolumnach siatki (co 0.25). Drzewa blokują ruch gracza, ale jedna
+// kolumna w całej strefie jest zawsze wolna, więc przejście nigdy nie jest zablokowane.
 const columnStep = 0.25;
 const columnsEachSide = Math.round(playerLimitX / columnStep);
+const treesPerZone = 3;
 let freeColumn = 0;
+let zonePlan = [];
+let zoneRow = 0;
 const carColors = [
     [0.92, 0.12, 0.13], [0.92, 0.50, 0.80], [0.12, 0.30, 0.90],
     [0.95, 0.55, 0.10], [0.60, 0.20, 0.80], [0.10, 0.70, 0.70],
@@ -76,19 +79,27 @@ function addCars(z, index) {
     }
 }
 
-function addTrees(z) {
+function planZoneTrees() {
     const columns = [];
     for (let i = -columnsEachSide; i <= columnsEachSide; i++) {
         if (i !== freeColumn) columns.push(i);
     }
-    // Losowa kolejność kolumn, z której bierzemy od 2 do 5 pierwszych.
     columns.sort(() => Math.random() - 0.5);
-    const count = 2 + Math.floor(Math.random() * 4);
-    for (const column of columns.slice(0, count)) {
-        const tree = { position: [column * columnStep, 0.0, z] };
+    zonePlan = columns.slice(0, treesPerZone).map(column => ({
+        column,
+        row: Math.floor(Math.random() * grassZoneRows)
+    }));
+    zoneRow = 0;
+}
+
+function addTrees(z) {
+    for (const plan of zonePlan) {
+        if (plan.row !== zoneRow) continue;
+        const tree = { position: [plan.column * columnStep, 0.0, z] };
         if (Math.random() < 0.35) scene.autumnTrees.push(tree);
         else scene.trees.push(tree);
     }
+    zoneRow++;
 }
 
 function addGrass(z) {
@@ -117,6 +128,7 @@ function addRow() {
         roadsLeft = roadsInSection(section);
         grassLeft = grassZoneRows;
         freeColumn = Math.floor(random(-columnsEachSide, columnsEachSide + 1));
+        planZoneTrees();
         addGrass(z);
         grassLeft--;
     }
