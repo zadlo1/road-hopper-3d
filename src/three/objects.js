@@ -56,15 +56,19 @@ const PLAYER_SIZE = 0.30;
 const MOVE_SMOOTHING = 20;
 const TURN_SMOOTHING = 18;
 
+// Lekki skos podczas ruchu do przodu i do tyłu (w radianach, 0.5 ≈ 29°) - dzięki
+// niemu wąski model wygląda na szerszy i lepiej wypełnia pole.
+const FORWARD_TILT = 0.5;
+
 // Kąt obrotu względem kierunku "do przodu" (w głąb planszy, -Z) dla każdej strzałki.
 const DIRECTION_ANGLES = {
-    ArrowUp: 0,
+    ArrowUp: FORWARD_TILT,
     ArrowLeft: Math.PI / 2,
-    ArrowDown: Math.PI,
+    ArrowDown: Math.PI + FORWARD_TILT,
     ArrowRight: -Math.PI / 2
 };
 
-let targetYaw = PLAYER_ROTATION_Y;
+let targetYaw = PLAYER_ROTATION_Y + FORWARD_TILT;
 let lastSyncTime = performance.now();
 
 export function setPlayerDirection(key) {
