@@ -1,4 +1,4 @@
-import { rows, laneDividers, scene, carEdge, fieldHalfWidth } from './sceneData.js';
+import { rows, laneDividers, scene, carEdge, playerLimitX } from './sceneData.js';
 
 // Generator nieskończonej planszy. Pasy numerujemy od 0 (pole startowe)
 // w głąb sceny. Teren składa się z sekcji: strefa trawy (checkpoint,
@@ -10,9 +10,12 @@ export const lookAhead = 10;
 const maxRoadsInSection = 6;
 const grassZoneRows = 2;
 const lightGrass = [0.21, 0.70, 0.29];
-// Drzewa stoją tylko przy krawędziach pola, poza torem gracza (|x| <= 1.0),
-// po jednym na stronę w rzędzie, więc nie nakładają się na siebie ani na postać.
-const treeX = fieldHalfWidth - 0.30;
+// Drzewa pojawiają się w losowych kolumnach siatki (co 0.25) na pasach trawy
+// i blokują ruch gracza. W całej strefie trawy jedna kolumna jest zawsze wolna,
+// dzięki czemu przejście nigdy nie jest zablokowane.
+const columnStep = 0.25;
+const columnsEachSide = Math.round(playerLimitX / columnStep);
+let freeColumn = 0;
 const carColors = [
     [0.92, 0.12, 0.13], [0.92, 0.50, 0.80], [0.12, 0.30, 0.90],
     [0.95, 0.55, 0.10], [0.60, 0.20, 0.80], [0.10, 0.70, 0.70],
@@ -74,9 +77,15 @@ function addCars(z, index) {
 }
 
 function addTrees(z) {
-    for (const side of [-1, 1]) {
-        if (Math.random() < 0.25) continue;
-        const tree = { position: [side * treeX, 0.0, z] };
+    const columns = [];
+    for (let i = -columnsEachSide; i <= columnsEachSide; i++) {
+        if (i !== freeColumn) columns.push(i);
+    }
+    // Losowa kolejność kolumn, z której bierzemy od 2 do 5 pierwszych.
+    columns.sort(() => Math.random() - 0.5);
+    const count = 2 + Math.floor(Math.random() * 4);
+    for (const column of columns.slice(0, count)) {
+        const tree = { position: [column * columnStep, 0.0, z] };
         if (Math.random() < 0.35) scene.autumnTrees.push(tree);
         else scene.trees.push(tree);
     }
@@ -107,6 +116,7 @@ function addRow() {
         section++;
         roadsLeft = roadsInSection(section);
         grassLeft = grassZoneRows;
+        freeColumn = Math.floor(random(-columnsEachSide, columnsEachSide + 1));
         addGrass(z);
         grassLeft--;
     }

@@ -1,6 +1,6 @@
 // Dane logiczne gry - niezależne od sposobu renderowania.
 export const fieldHalfWidth = 1.6; // połowa szerokości pasa (zgodna z drawRow)
-export const playerLimitX = 1.0;   // skrajne pole, na które może wejść gracz
+export const playerLimitX = 1.75;  // skrajne pole, na które może wejść gracz (siatka co 0.25)
 export const carEdge = 1.9;        // za tą krawędzią auto wraca na drugą stronę
 
 export const rows = [

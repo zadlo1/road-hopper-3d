@@ -9,7 +9,8 @@ export const objects = {
     rows: [],
     dividers: [],
     cars: [],
-    trees: []
+    trees: [],
+    autumnTrees: []
 };
 
 // Szerokość pasa obejmuje cały tor jazdy aut (od -carEdge do carEdge).
@@ -85,6 +86,17 @@ export function addModels(scene3D, carTemplate, treeTemplate, playerTemplate) {
     playerRoot.position.set(start[0], GROUND_Y + start[1], start[2]);
     scene3D.add(playerRoot);
     objects.playerRoot = playerRoot;
+}
+
+// Drzewo jesienne: kopia modelu drzewa z przebarwionymi materiałami.
+function createAutumnTree() {
+    const root = makeInstance(treeTemplateRef, 0.70);
+    root.traverse(part => {
+        if (!part.isMesh) return;
+        part.material = part.material.clone();
+        part.material.color.multiply(new THREE.Color(1.0, 0.55, 0.25));
+    });
+    return root;
 }
 
 // Przerywana linia oddzielająca dwa pasy ruchu.
@@ -168,5 +180,12 @@ export function syncObjects() {
     gameScene.trees.forEach((tree, i) => {
         const v = tree.position;
         objects.trees[i].position.set(v[0], GROUND_Y + v[1], v[2]);
+    });
+
+    // Drzewa jesienne
+    resizePool(objects.autumnTrees, gameScene.autumnTrees.length, createAutumnTree);
+    gameScene.autumnTrees.forEach((tree, i) => {
+        const v = tree.position;
+        objects.autumnTrees[i].position.set(v[0], GROUND_Y + v[1], v[2]);
     });
 }
