@@ -37,6 +37,21 @@ function roadsInSection(section) {
     return Math.min(section + 2, maxRoadsInSection);
 }
 
+// Losowanie modelu z wagami, np. policyjny samochód (car3) jest rzadki.
+const carModels = [['car1', 45], ['car2', 45], ['car3', 10]];
+const treeModels = [['tree', 55], ['pinetree', 45]];
+const autumnChance = 0.15;
+
+function pickModel(options) {
+    const total = options.reduce((sum, [, weight]) => sum + weight, 0);
+    let roll = Math.random() * total;
+    for (const [name, weight] of options) {
+        roll -= weight;
+        if (roll < 0) return name;
+    }
+    return options[0][0];
+}
+
 function random(min, max) {
     return min + Math.random() * (max - min);
 }
@@ -74,6 +89,7 @@ function addCars(z, index) {
         scene.cars.push({
             position: [-carEdge + (i + 0.5) * width / count + random(-0.1, 0.1), 0.0, z],
             color: carColors[Math.floor(Math.random() * carColors.length)],
+            model: pickModel(carModels),
             speed
         });
     }
@@ -95,8 +111,8 @@ function planZoneTrees() {
 function addTrees(z) {
     for (const plan of zonePlan) {
         if (plan.row !== zoneRow) continue;
-        const tree = { position: [plan.column * columnStep, 0.0, z] };
-        if (Math.random() < 0.35) scene.autumnTrees.push(tree);
+        const tree = { position: [plan.column * columnStep, 0.0, z], model: pickModel(treeModels) };
+        if (Math.random() < autumnChance) scene.autumnTrees.push(tree);
         else scene.trees.push(tree);
     }
     zoneRow++;

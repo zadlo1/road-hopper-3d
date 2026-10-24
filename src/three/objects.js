@@ -8,9 +8,9 @@ export const objects = {
     playerRoot: null,
     rows: [],
     dividers: [],
-    cars: [],
-    trees: [],
-    autumnTrees: []
+    cars: new Map(),
+    trees: new Map(),
+    autumnTrees: new Map()
 };
 
 // Szerokość pasa obejmuje cały tor jazdy aut (od -carEdge do carEdge).
@@ -23,8 +23,7 @@ const dashGeometry = new THREE.BoxGeometry(0.2, 0.01, 0.04);
 const grassMaterial = new THREE.MeshBasicMaterial({ color: 0x2ba344 });
 
 let sceneRef = null;
-let carTemplateRef = null;
-let treeTemplateRef = null;
+let templates = {};
 
 export function createBasicObjects(scene3D) {
     sceneRef = scene3D;
@@ -73,10 +72,10 @@ export function setPlayerDirection(key) {
     targetYaw = PLAYER_ROTATION_Y + DIRECTION_ANGLES[key];
 }
 
-export function addModels(scene3D, carTemplate, treeTemplate, playerTemplate) {
+// templates: { car1, car2, car3, tree, pinetree } - wczytane wzorce modeli.
+export function addModels(scene3D, loadedTemplates, playerTemplate) {
     sceneRef = scene3D;
-    carTemplateRef = carTemplate;
-    treeTemplateRef = treeTemplate;
+    templates = loadedTemplates;
 
     // Zastąpienie prostej postaci z brył modelem 3D.
     scene3D.remove(objects.playerRoot);
@@ -88,9 +87,20 @@ export function addModels(scene3D, carTemplate, treeTemplate, playerTemplate) {
     objects.playerRoot = playerRoot;
 }
 
+// Poprawka orientacji: modele car2 i car3 są w pliku GLB zwrócone odwrotnie niż car1.
+const CAR_YAW_OFFSET = { car1: 0, car2: Math.PI, car3: Math.PI };
+
+function createCar(car) {
+    return makeInstance(templates[car.model ?? 'car1'], 0.40);
+}
+
+function createTree(tree) {
+    return makeInstance(templates[tree.model ?? 'tree'], 0.70);
+}
+
 // Drzewo jesienne: kopia modelu drzewa z przebarwionymi materiałami.
-function createAutumnTree() {
-    const root = makeInstance(treeTemplateRef, 0.70);
+function createAutumnTree(tree) {
+    const root = createTree(tree);
     root.traverse(part => {
         if (!part.isMesh) return;
         part.material = part.material.clone();
@@ -110,6 +120,27 @@ function createDivider() {
         group.add(dash);
     }
     return group;
+}
+
+// Każdy obiekt danych gry ma przypisany własny obiekt Three.js (Map), więc
+// usunięcie obiektu z początku listy nie zmienia modelu pozostałych.
+function syncKeyed(map, list, create, update) {
+    const alive = new Set(list);
+    for (const [data, obj] of map) {
+        if (!alive.has(data)) {
+            sceneRef.remove(obj);
+            map.delete(data);
+        }
+    }
+    for (const data of list) {
+        let obj = map.get(data);
+        if (!obj) {
+            obj = create(data);
+            sceneRef.add(obj);
+            map.set(data, obj);
+        }
+        update(obj, data);
+    }
 }
 
 // Dopasowuje liczbę obiektów Three.js do liczby obiektów w danych gry
@@ -168,24 +199,18 @@ export function syncObjects() {
     });
 
     // Samochody
-    resizePool(objects.cars, gameScene.cars.length, () => makeInstance(carTemplateRef, 0.40));
-    gameScene.cars.forEach((car, i) => {
+    syncKeyed(objects.cars, gameScene.cars, createCar, (obj, car) => {
         const v = car.position;
-        objects.cars[i].position.set(v[0], GROUND_Y + v[1], v[2]);
-        objects.cars[i].rotation.y = car.speed > 0 ? -Math.PI / 2 : Math.PI / 2;
+        obj.position.set(v[0], GROUND_Y + v[1], v[2]);
+        const base = car.speed > 0 ? -Math.PI / 2 : Math.PI / 2;
+        obj.rotation.y = base + (CAR_YAW_OFFSET[car.model ?? 'car1'] ?? 0);
     });
 
     // Drzewa
-    resizePool(objects.trees, gameScene.trees.length, () => makeInstance(treeTemplateRef, 0.70));
-    gameScene.trees.forEach((tree, i) => {
+    const placeTree = (obj, tree) => {
         const v = tree.position;
-        objects.trees[i].position.set(v[0], GROUND_Y + v[1], v[2]);
-    });
-
-    // Drzewa jesienne
-    resizePool(objects.autumnTrees, gameScene.autumnTrees.length, createAutumnTree);
-    gameScene.autumnTrees.forEach((tree, i) => {
-        const v = tree.position;
-        objects.autumnTrees[i].position.set(v[0], GROUND_Y + v[1], v[2]);
-    });
+        obj.position.set(v[0], GROUND_Y + v[1], v[2]);
+    };
+    syncKeyed(objects.trees, gameScene.trees, createTree, placeTree);
+    syncKeyed(objects.autumnTrees, gameScene.autumnTrees, createAutumnTree, placeTree);
 }

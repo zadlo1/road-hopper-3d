@@ -101,7 +101,18 @@ scene3D.add(previewTree);
 
 scene3D.remove(previewCar, previewTree);
 const playerTemplate = await loadTemplate('/models/scooter.glb');
-addModels(scene3D, carTemplate, treeTemplate, playerTemplate);
+const [car2Template, car3Template, pineTreeTemplate] = await Promise.all([
+    loadTemplate('/models/car2.glb'),
+    loadTemplate('/models/car3.glb'),
+    loadTemplate('/models/pinetree.glb')
+]);
+addModels(scene3D, {
+    car1: carTemplate,
+    car2: car2Template,
+    car3: car3Template,
+    tree: treeTemplate,
+    pinetree: pineTreeTemplate
+}, playerTemplate);
 
 requestAnimationFrame(frame);
 
