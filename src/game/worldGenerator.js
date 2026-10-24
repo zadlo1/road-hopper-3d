@@ -86,7 +86,7 @@ function addCars(z, index) {
     // dzięki czemu nigdy się nie nakładają.
     const direction = index % 2 === 1 ? 1 : -1;
     const speed = direction * random(0.22, 0.45);
-    const count = section >= 3 ? 4 : 3;
+    const count = section >= 3 ? 3 : 2;
     const width = carEdge * 2;
     for (let i = 0; i < count; i++) {
         scene.cars.push({
