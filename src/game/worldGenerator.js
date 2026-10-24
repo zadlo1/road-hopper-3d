@@ -16,6 +16,9 @@ const lightGrass = [0.21, 0.70, 0.29];
 const columnStep = 0.25;
 const columnsEachSide = Math.round(playerLimitX / columnStep);
 const treesPerZone = 3;
+// Minimalny odstęp między drzewami w strefie (w kolumnach, 3 kolumny = 0.75),
+// żeby korony drzew nie nachodziły na siebie.
+const minColumnGap = 3;
 let freeColumn = 0;
 let zonePlan = [];
 let zoneRow = 0;
@@ -96,12 +99,22 @@ function addCars(z, index) {
 }
 
 function planZoneTrees() {
-    const columns = [];
+    const candidates = [];
     for (let i = -columnsEachSide; i <= columnsEachSide; i++) {
-        if (i !== freeColumn) columns.push(i);
+        if (i !== freeColumn) candidates.push(i);
     }
-    columns.sort(() => Math.random() - 0.5);
-    zonePlan = columns.slice(0, treesPerZone).map(column => ({
+    // Losujemy kolumny tak, żeby każda była co najmniej minColumnGap od już wybranych.
+    // Gdyby losowanie nie dało 3 drzew, próbujemy ponownie.
+    let chosen = [];
+    for (let attempt = 0; attempt < 50 && chosen.length < treesPerZone; attempt++) {
+        chosen = [];
+        candidates.sort(() => Math.random() - 0.5);
+        for (const column of candidates) {
+            if (chosen.every(c => Math.abs(c - column) >= minColumnGap)) chosen.push(column);
+            if (chosen.length === treesPerZone) break;
+        }
+    }
+    zonePlan = chosen.map(column => ({
         column,
         row: Math.floor(Math.random() * grassZoneRows)
     }));
