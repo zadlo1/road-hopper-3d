@@ -1,4 +1,5 @@
-import { rows, scene } from './sceneData.js';
+import { rows, scene, playerLimitX } from './sceneData.js';
+import { isBlockedByTree } from './gameLogic.js';
 import {
     laneZ, laneIndex, lookAhead, ensureWorld, cullWorld, resetWorld
 } from './worldGenerator.js';
@@ -21,10 +22,21 @@ export function getSpeedMultiplier() {
     return Math.min(1 + gameState.score * 0.004, 2.5);
 }
 
+// Najbliższa środka wolna kolumna na danym pasie (żeby nie odrodzić się w drzewie).
+function findFreeX(z) {
+    const step = 0.25;
+    const maxSteps = Math.round(playerLimitX / step);
+    for (let i = 0; i <= maxSteps; i++) {
+        for (const x of [i * step, -i * step]) {
+            if (!isBlockedByTree(x, z)) return x;
+        }
+    }
+    return startPlayer[0];
+}
+
 function respawnAtCheckpoint() {
-    scene.player.position.splice(
-        0, 3, startPlayer[0], startPlayer[1], laneZ(gameState.checkpointLane)
-    );
+    const z = laneZ(gameState.checkpointLane);
+    scene.player.position.splice(0, 3, findFreeX(z), startPlayer[1], z);
 }
 
 export function checkCollision() {

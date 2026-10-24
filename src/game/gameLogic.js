@@ -12,7 +12,7 @@ export function updateCars(dt) {
 }
 
 // Pole zajmuje drzewo, jeśli stoi na tej samej kolumnie (pół kroku) i tym samym pasie.
-function isBlockedByTree(x, z) {
+export function isBlockedByTree(x, z) {
  const trees = [...scene.trees, ...scene.autumnTrees];
  return trees.some(t => Math.abs(t.position[0] - x) < 0.125 && Math.abs(t.position[2] - z) < 0.35);
 }
