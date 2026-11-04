@@ -10,13 +10,15 @@ export const lookAhead = 10;
 const maxRoadsInSection = 6;
 const grassZoneRows = 2;
 const lightGrass = [0.21, 0.70, 0.29];
-// Na każdą strefę trawy (checkpoint, dwa pasy) przypada treesPerZone drzew
-// w losowych kolumnach siatki (co 0.25). Drzewa blokują ruch gracza, ale jedna
-// kolumna w całej strefie jest zawsze wolna, więc przejście nigdy nie jest zablokowane.
+// Na każdym pasie trawy pojawia się od minTreesPerRow do maxTreesPerRow drzew
+// (czyli 4-8 na strefę trawy z dwóch pasów) w losowych kolumnach siatki (co 0.25).
+// Drzewa blokują ruch gracza, ale jedna kolumna (freeColumn) jest w całej strefie
+// zawsze wolna, więc przejście na kolejny pas nigdy nie jest zablokowane.
 const columnStep = 0.25;
 const columnsEachSide = Math.round(playerLimitX / columnStep);
-const treesPerZone = 3;
-// Minimalny odstęp między drzewami w strefie (w kolumnach, 3 kolumny = 0.75),
+const minTreesPerRow = 2;
+const maxTreesPerRow = 4;
+// Minimalny odstęp między drzewami na jednym pasie (w kolumnach, 3 kolumny = 0.75),
 // żeby korony drzew nie nachodziły na siebie.
 const minColumnGap = 3;
 let freeColumn = 0;
@@ -98,33 +100,41 @@ function addCars(z, index) {
     }
 }
 
-function planZoneTrees() {
+// Losuje kolumny drzew dla jednego pasa: pomija wolną kolumnę oraz kolumny
+// zajęte na sąsiednim pasie strefy, a drzewa na pasie leżą co najmniej minColumnGap od siebie.
+function pickTreeColumns(count, avoid) {
     const candidates = [];
     for (let i = -columnsEachSide; i <= columnsEachSide; i++) {
-        if (i !== freeColumn) candidates.push(i);
+        if (i !== freeColumn && !avoid.includes(i)) candidates.push(i);
     }
-    // Losujemy kolumny tak, żeby każda była co najmniej minColumnGap od już wybranych.
-    // Gdyby losowanie nie dało 3 drzew, próbujemy ponownie.
-    let chosen = [];
-    for (let attempt = 0; attempt < 50 && chosen.length < treesPerZone; attempt++) {
-        chosen = [];
-        candidates.sort(() => Math.random() - 0.5);
-        for (const column of candidates) {
-            if (chosen.every(c => Math.abs(c - column) >= minColumnGap)) chosen.push(column);
-            if (chosen.length === treesPerZone) break;
+    // Gdyby wylosowanie żądanej liczby drzew się nie udało, bierzemy o jedno mniej.
+    for (let target = count; target >= minTreesPerRow; target--) {
+        for (let attempt = 0; attempt < 50; attempt++) {
+            candidates.sort(() => Math.random() - 0.5);
+            const chosen = [];
+            for (const column of candidates) {
+                if (chosen.every(c => Math.abs(c - column) >= minColumnGap)) chosen.push(column);
+                if (chosen.length === target) return chosen;
+            }
         }
     }
-    zonePlan = chosen.map(column => ({
-        column,
-        row: Math.floor(Math.random() * grassZoneRows)
-    }));
+    return [];
+}
+
+function planZoneTrees() {
+    zonePlan = [];
+    let previous = [];
+    for (let row = 0; row < grassZoneRows; row++) {
+        const count = minTreesPerRow + Math.floor(Math.random() * (maxTreesPerRow - minTreesPerRow + 1));
+        previous = pickTreeColumns(count, previous);
+        zonePlan.push(previous);
+    }
     zoneRow = 0;
 }
 
 function addTrees(z) {
-    for (const plan of zonePlan) {
-        if (plan.row !== zoneRow) continue;
-        const tree = { position: [plan.column * columnStep, 0.0, z], model: pickModel(treeModels) };
+    for (const column of zonePlan[zoneRow] ?? []) {
+        const tree = { position: [column * columnStep, 0.0, z], model: pickModel(treeModels) };
         if (Math.random() < autumnChance) scene.autumnTrees.push(tree);
         else scene.trees.push(tree);
     }
