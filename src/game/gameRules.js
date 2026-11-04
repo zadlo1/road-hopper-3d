@@ -4,10 +4,16 @@ import {
     laneZ, laneIndex, lookAhead, ensureWorld, cullWorld, resetWorld
 } from './worldGenerator.js';
 
+const bestScoreStorageKey = 'road-hopper-3d-best-score';
+const storedBestScore = localStorage.getItem(bestScoreStorageKey);
+const parsedBestScore = storedBestScore === null ? 0 : Number(storedBestScore);
+
 export const gameState = {
     status: 'playing', // playing, crashed lub lost
     score: 0,
-    bestScore: 0, // najlepszy wynik - nie jest zerowany przy restarcie
+    bestScore: Number.isSafeInteger(parsedBestScore) && parsedBestScore >= 0
+        ? parsedBestScore
+        : 0, // najlepszy wynik - nie jest zerowany przy restarcie
     bestLane: 0,
     lives: 3,
     checkpointLane: 0, // ostatni zaliczony pas trawy
@@ -71,6 +77,7 @@ export function updateGameState() {
         gameState.bestLane = lane;
         if (gameState.score > gameState.bestScore) {
             gameState.bestScore = gameState.score;
+            localStorage.setItem(bestScoreStorageKey, String(gameState.bestScore));
         }
     }
     // Pas trawy zaliczony po raz pierwszy staje się nowym checkpointem.
