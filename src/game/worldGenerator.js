@@ -1,4 +1,4 @@
-import { rows, laneDividers, scene, carEdge, playerLimitX } from './sceneData.js';
+import { rows, laneDividers, scene, playerLimitX, createLaneCars } from './sceneData.js';
 
 // Generator nieskończonej planszy. Pasy numerujemy od 0 (pole startowe)
 // w głąb sceny. Teren składa się z sekcji: strefa trawy (checkpoint,
@@ -61,41 +61,27 @@ function random(min, max) {
     return min + Math.random() * (max - min);
 }
 
-const initial = structuredClone({
-    rows,
-    laneDividers,
-    cars: scene.cars,
-    trees: scene.trees,
-    autumnTrees: scene.autumnTrees
-});
-
-// Sekcja 0 (2 pasy jezdni i strefa trawy za nimi) jest zapisana w sceneData.js,
-// generowanie zaczyna się od jezdni sekcji 1.
 let nextIndex;
 let section;
 let roadsLeft;
 let grassLeft;
 
 function resetState() {
-    nextIndex = Math.max(...initial.rows.map(row => laneIndex(row.z))) + 1;
-    section = 1;
-    roadsLeft = roadsInSection(section);
-    grassLeft = 0;
+    nextIndex = 0;
+    section = 0;
+    roadsLeft = 2;
+    grassLeft = grassZoneRows;
+    freeColumn = 0;
+    planZoneTrees();
 }
 
 function addCars(z, index) {
-    // Wszystkie auta na pasie jadą z tą samą prędkością i są równo rozstawione,
-    // dzięki czemu nigdy się nie nakładają.
-    const direction = index % 2 === 1 ? 1 : -1;
-    const speed = direction * random(0.22, 0.45);
     const count = section >= 3 ? 3 : 2;
-    const width = carEdge * 2;
-    for (let i = 0; i < count; i++) {
+    for (const car of createLaneCars(z, index, count)) {
         scene.cars.push({
-            position: [-carEdge + (i + 0.5) * width / count + random(-0.1, 0.1), 0.0, z],
+            ...car,
             color: carColors[Math.floor(Math.random() * carColors.length)],
-            model: pickModel(carModels),
-            speed
+            model: pickModel(carModels)
         });
     }
 }
@@ -196,12 +182,11 @@ export function cullWorld(minLane) {
 
 // Przywraca pierwotną planszę, tablice zostają te same obiekty w pamięci.
 export function resetWorld() {
-    const copy = structuredClone(initial);
-    rows.splice(0, rows.length, ...copy.rows);
-    laneDividers.splice(0, laneDividers.length, ...copy.laneDividers);
-    scene.cars.splice(0, scene.cars.length, ...copy.cars);
-    scene.trees.splice(0, scene.trees.length, ...copy.trees);
-    scene.autumnTrees.splice(0, scene.autumnTrees.length, ...copy.autumnTrees);
+    rows.splice(0, rows.length);
+    laneDividers.splice(0, laneDividers.length);
+    scene.cars.splice(0, scene.cars.length);
+    scene.trees.splice(0, scene.trees.length);
+    scene.autumnTrees.splice(0, scene.autumnTrees.length);
     resetState();
     ensureWorld(lookAhead);
 }

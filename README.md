@@ -15,7 +15,8 @@ Jeżeli PowerShell blokuje `npm.ps1`, uruchom `npm.cmd install` i `npm.cmd run d
 
 ## Organizacja
 
-- `src/game/sceneData.js` – **jakie** obiekty istnieją i gdzie się znajdują.
+- `src/game/sceneData.js` – podstawowe dane sceny i pozycja startowa gracza.
+- `src/game/worldGenerator.js` – generowanie pasów, drzew i ruchu drogowego, także w sekcji startowej.
 - `src/webgl/primitiveObjects.js` – **jak wyglądają** bryły gracza, aut, drzew i podłoża.
 - `src/webgl/geometry.js` – pozycje wierzchołków płaszczyzny i sześcianu.
 - `src/webgl/mesh.js` – VBO / VAO i konfigurowanie atrybutów.

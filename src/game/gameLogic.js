@@ -1,13 +1,10 @@
 import { rows, scene, carEdge, playerLimitX } from './sceneData.js';
 export function updateCars(dt) {
     const edge = carEdge;
+    const trackWidth = edge * 2;
     for (const car of scene.cars) {
-        car.position[0] += car.speed * dt;
-        if (car.speed > 0 && car.position[0] > edge) {
-            car.position[0] = -edge;
-        } else if (car.speed < 0 && car.position[0] < -edge) {
-            car.position[0] = edge;
-        }
+        const x = car.position[0] + car.speed * dt;
+        car.position[0] = -edge + (((x + edge) % trackWidth) + trackWidth) % trackWidth;
     }
 }
 
