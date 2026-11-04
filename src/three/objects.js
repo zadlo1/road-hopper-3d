@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { rows, laneDividers, scene as gameScene, carEdge } from '../game/sceneData.js';
 import { makeInstance } from './modelLoader.js';
 
-export const GROUND_Y = -0.45;
+const GROUND_Y = -0.45;
 
-export const objects = {
+const objects = {
     playerRoot: null,
     rows: [],
     dividers: [],
@@ -24,29 +24,6 @@ const grassMaterial = new THREE.MeshBasicMaterial({ color: 0x2ba344 });
 
 let sceneRef = null;
 let templates = {};
-
-export function createBasicObjects(scene3D) {
-    sceneRef = scene3D;
-
-    const playerRoot = new THREE.Group();
-    const yellow = new THREE.MeshBasicMaterial({ color: 0xffbf20 });
-
-    const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.24, 0.18),
-        yellow
-    );
-    const head = new THREE.Mesh(
-        new THREE.BoxGeometry(0.13, 0.13, 0.13),
-        yellow
-    );
-
-    body.position.y = 0.12;
-    head.position.y = 0.30;
-
-    playerRoot.add(body, head);
-    scene3D.add(playerRoot);
-    objects.playerRoot = playerRoot;
-}
 
 // Orientacja modelu gracza - jeśli patrzy w złą stronę, zmień kąt (w radianach).
 const PLAYER_ROTATION_Y = 0;
@@ -81,8 +58,6 @@ export function addModels(scene3D, loadedTemplates, playerTemplate) {
     sceneRef = scene3D;
     templates = loadedTemplates;
 
-    // Zastąpienie prostej postaci z brył modelem 3D.
-    scene3D.remove(objects.playerRoot);
     const playerRoot = makeInstance(playerTemplate, PLAYER_SIZE);
     playerRoot.rotation.y = targetYaw;
     const start = gameScene.player.position;

@@ -9,7 +9,6 @@ export const lookAhead = 10;
 
 const maxRoadsInSection = 6;
 const grassZoneRows = 2;
-const lightGrass = [0.21, 0.70, 0.29];
 // Na każdym pasie trawy pojawia się od minTreesPerRow do maxTreesPerRow drzew
 // (czyli 4-8 na strefę trawy z dwóch pasów) w losowych kolumnach siatki (co 0.25).
 // Drzewa blokują ruch gracza, ale jedna kolumna (freeColumn) jest w całej strefie
@@ -24,12 +23,6 @@ const minColumnGap = 3;
 let freeColumn = 0;
 let zonePlan = [];
 let zoneRow = 0;
-const carColors = [
-    [0.92, 0.12, 0.13], [0.92, 0.50, 0.80], [0.12, 0.30, 0.90],
-    [0.95, 0.55, 0.10], [0.60, 0.20, 0.80], [0.10, 0.70, 0.70],
-    [0.95, 0.90, 0.20]
-];
-
 export function laneZ(index) {
     return Number((startZ - index * laneSpacing).toFixed(2));
 }
@@ -80,7 +73,6 @@ function addCars(z, index) {
     for (const car of createLaneCars(z, index, count)) {
         scene.cars.push({
             ...car,
-            color: carColors[Math.floor(Math.random() * carColors.length)],
             model: pickModel(carModels)
         });
     }
@@ -128,8 +120,7 @@ function addTrees(z) {
 }
 
 function addGrass(z) {
-    const lighter = grassLeft === 1;
-    rows.push(lighter ? { type: 'grass', z, color: lightGrass } : { type: 'grass', z });
+    rows.push({ type: 'grass', z });
     addTrees(z);
 }
 

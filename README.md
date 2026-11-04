@@ -1,4 +1,4 @@
-# Road Hopper 3D – Laboratorium 1 / WebGL2
+# Road Hopper 3D – Laboratorium 1 / Three.js
 
 Jest to **kompletny, uruchamialny projekt** przeznaczony do analizowania podczas zajęć.
 W kodzie **nie ma zadań TODO** ani brakujących funkcji. Podczas laboratorium najpierw uruchom projekt, a następnie wykonuj eksperymenty opisane w `docs/Laboratorium_1_WebGL2_Road_Hopper_NOWE.pdf`.
@@ -10,21 +10,17 @@ W kodzie **nie ma zadań TODO** ani brakujących funkcji. Podczas laboratorium n
 3. W terminalu w tym katalogu wykonaj `npm install`.
 4. Uruchom `npm run dev` i otwórz adres podany przez Vite, zwykle `http://localhost:5173/`.
 
-Nie trzeba instalować WebGL ani Three.js. WebGL2 jest obsługiwane przez zgodną przeglądarkę.
+Nie trzeba instalować WebGL ani Three.js. Three.js korzysta z WebGL obsługiwanego przez zgodną przeglądarkę.
 Jeżeli PowerShell blokuje `npm.ps1`, uruchom `npm.cmd install` i `npm.cmd run dev` lub skorzystaj z terminala CMD.
 
 ## Organizacja
 
 - `src/game/sceneData.js` – podstawowe dane sceny i pozycja startowa gracza.
 - `src/game/worldGenerator.js` – generowanie i usuwanie pasów, drzew i ruchu drogowego, także w sekcji startowej.
-- `index.html` i `src/main.js` – HUD z bieżącą liczbą aktywnych pasów i samochodów.
-- `src/webgl/primitiveObjects.js` – **jak wyglądają** bryły gracza, aut, drzew i podłoża.
-- `src/webgl/geometry.js` – pozycje wierzchołków płaszczyzny i sześcianu.
-- `src/webgl/mesh.js` – VBO / VAO i konfigurowanie atrybutów.
-- `src/webgl/renderer.js` – uniformy oraz `drawArrays`.
-- `src/shaders/vertexShader.js` – wyznaczanie pozycji wierzchołków.
-- `src/shaders/fragmentShader.js` – kolor fragmentów.
-- `src/main.js` – inicjalizacja programu i kolejność renderowania sceny.
+- `index.html` – HUD z bieżącą liczbą aktywnych pasów i samochodów.
+- `src/three/modelLoader.js` – wczytywanie modeli GLB i tworzenie ich instancji.
+- `src/three/objects.js` – obiekty Three.js odpowiadające danym gry.
+- `src/main.js` – inicjalizacja sceny, kamery, oświetlenia i pętli renderowania.
 
 **Uwaga:** Po każdym eksperymencie zapisz zmiany, obserwuj efekt w przeglądarce, zanotuj wniosek, a następnie przywróć wartość początkową, jeżeli instrukcja nie mówi inaczej. Dzięki temu następne eksperymenty zaczynają się od tej samej sceny.
 

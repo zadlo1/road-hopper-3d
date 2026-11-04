@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, scene } from './game/sceneData.js';
 import { gameState, updateGameState, updateCrash, restartGame, getSpeedMultiplier } from './game/gameRules.js';
-import { loadTemplate, makeInstance } from './three/modelLoader.js';
-import { createBasicObjects, addModels, syncObjects, setPlayerDirection } from './three/objects.js';
+import { loadTemplate } from './three/modelLoader.js';
+import { addModels, syncObjects, setPlayerDirection } from './three/objects.js';
 
 const canvas = document.querySelector('#gameCanvas');
 
@@ -17,7 +17,6 @@ const statusLabel = document.querySelector('#status');
 
 const scene3D = new THREE.Scene();
 scene3D.background = new THREE.Color(0x141b26);
-createBasicObjects(scene3D);
 
 const renderer3D = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -35,13 +34,6 @@ scene3D.add(new THREE.AmbientLight(0xffffff, 1.5));
 const light = new THREE.DirectionalLight(0xffffff, 2.0);
 light.position.set(-2, 5, 4);
 scene3D.add(light);
-
-const testBox = new THREE.Mesh(
-    new THREE.BoxGeometry(0.25, 0.25, 0.25),
-    new THREE.MeshBasicMaterial({ color: 0xffbf20 })
-);
-testBox.position.set(0, -0.25, 0.70);
-scene3D.add(testBox);
 
 function render() {
     const w = Math.max(1, canvas.clientWidth);
@@ -92,18 +84,7 @@ function frame(time) {
     requestAnimationFrame(frame);
 }
 const carTemplate = await loadTemplate('/models/car1.glb');
-const previewCar = makeInstance(carTemplate, 0.40);
-previewCar.position.set(0, -0.45, 0);
-scene3D.add(previewCar);
-scene3D.remove(testBox);
-
 const treeTemplate = await loadTemplate('/models/tree.glb');
-const previewTree = makeInstance(treeTemplate, 0.70);
-previewCar.position.x = -0.45;
-previewTree.position.set(0.45, -0.45, 0);
-scene3D.add(previewTree);
-
-scene3D.remove(previewCar, previewTree);
 const playerTemplate = await loadTemplate('/models/scooter.glb');
 const [car2Template, car3Template, pineTreeTemplate] = await Promise.all([
     loadTemplate('/models/car2.glb'),
