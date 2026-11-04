@@ -17,6 +17,59 @@
         <span id="cars">Samochody: 0</span>
         <span id="status">Pasy trawy to checkpointy.</span>
     </div>
+    <aside id="controls" aria-label="Sterowanie">
+        <div class="control-hint" role="group" aria-label="Strzałki: ruch">
+            <div class="arrow-keys" role="img" aria-label="Klawisze strzałek">
+                <svg class="keycap keycap-up" viewBox="0 0 64 28" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="9,2 15,18 9,24 3,8" />
+                    <polygon points="15,18 55,18 49,24 9,24" />
+                    <polygon points="9,2 49,2 55,18 15,18" />
+                    <text class="keycap-label" x="32" y="11">↑</text>
+                </svg>
+                <svg class="keycap keycap-left" viewBox="0 0 64 28" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="9,2 15,18 9,24 3,8" />
+                    <polygon points="15,18 55,18 49,24 9,24" />
+                    <polygon points="9,2 49,2 55,18 15,18" />
+                    <text class="keycap-label" x="32" y="11">←</text>
+                </svg>
+                <svg class="keycap keycap-down" viewBox="0 0 64 28" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="9,2 15,18 9,24 3,8" />
+                    <polygon points="15,18 55,18 49,24 9,24" />
+                    <polygon points="9,2 49,2 55,18 15,18" />
+                    <text class="keycap-label" x="32" y="11">↓</text>
+                </svg>
+                <svg class="keycap keycap-right" viewBox="0 0 64 28" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="9,2 15,18 9,24 3,8" />
+                    <polygon points="15,18 55,18 49,24 9,24" />
+                    <polygon points="9,2 49,2 55,18 15,18" />
+                    <text class="keycap-label" x="32" y="11">→</text>
+                </svg>
+            </div>
+            <span>Ruch</span>
+        </div>
+        <div class="control-hint" role="group" aria-label="Spacja: pauza">
+            <svg class="keycap keycap-space" viewBox="0 0 126 28" preserveAspectRatio="none" aria-hidden="true">
+                <polygon points="14,2 116,2 124,18 22,18" />
+                <polygon points="22,18 124,18 118,24 16,24" />
+                <polygon points="14,2 22,18 16,24 8,8" />
+                <text class="keycap-label keycap-space-label" x="66" y="11">SPACJA</text>
+            </svg>
+            <span>Pauza</span>
+        </div>
+        <div class="control-hint" role="group" aria-label="R: restart">
+            <svg class="keycap" viewBox="0 0 64 28" preserveAspectRatio="none" aria-hidden="true">
+                <polygon points="14,2 20,18 14,24 8,8" />
+                <polygon points="20,18 60,18 54,24 14,24" />
+                <polygon points="14,2 54,2 60,18 20,18" />
+                <text class="keycap-label" x="35" y="11">R</text>
+            </svg>
+            <span>Restart</span>
+        </div>
+    </aside>
+    <div id="pauseOverlay" role="status" aria-live="polite" hidden>
+        <strong>Pauza</strong>
+        <span>Naciśnij spację, aby wrócić do gry.</span>
+    </div>
     <script type="module" src="/src/main.js"></script>
 </body>
 </html>

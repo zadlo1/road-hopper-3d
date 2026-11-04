@@ -14,6 +14,7 @@ const speedLabel = document.querySelector('#speed');
 const lanesLabel = document.querySelector('#lanes');
 const carsLabel = document.querySelector('#cars');
 const statusLabel = document.querySelector('#status');
+const pauseOverlay = document.querySelector('#pauseOverlay');
 
 const scene3D = new THREE.Scene();
 scene3D.background = new THREE.Color(0x141b26);
@@ -48,6 +49,7 @@ function render() {
 }
 
 function updateHud() {
+    pauseOverlay.hidden = !paused;
     scoreLabel.textContent = `Punkty: ${gameState.score}`;
     bestLabel.textContent = `Rekord: ${gameState.bestScore}`;
     livesLabel.textContent = `Życia: ${gameState.lives}`;

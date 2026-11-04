@@ -30,3 +30,127 @@ html, body {
     color: #d8e4ea;
     font-weight: 400;
 }
+#controls {
+    position: fixed;
+    top: 64px;
+    right: 18px;
+    display: grid;
+    gap: 16px;
+    min-width: 154px;
+    padding: 16px;
+    background: rgba(14, 20, 29, 0.82);
+    color: #d8e4ea;
+    border-radius: 8px;
+    font: 400 13px/1.3 system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+}
+.control-hint {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+}
+.arrow-keys {
+    display: grid;
+    grid-template-columns: repeat(3, 58px);
+    grid-template-rows: repeat(2, 44px);
+    grid-template-areas:
+        ". up ."
+        "left down right";
+    justify-items: center;
+}
+.arrow-keys .keycap-up {
+    grid-area: up;
+    transform: translateX(-7px);
+}
+.arrow-keys .keycap-left {
+    grid-area: left;
+}
+.arrow-keys .keycap-down {
+    grid-area: down;
+}
+.arrow-keys .keycap-right {
+    grid-area: right;
+}
+.keycap {
+    display: block;
+    width: 62px;
+    height: 46px;
+    justify-self: center;
+    overflow: visible;
+    fill: none;
+    stroke: rgba(220, 232, 244, 0.78);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+.keycap-space {
+    width: 132px;
+    height: 46px;
+}
+.keycap-label {
+    fill: #f7f9fc;
+    stroke: none;
+    font: 600 16px/1 system-ui, sans-serif;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+.keycap-space-label {
+    font-size: 12px;
+}
+#pauseOverlay {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    gap: 6px;
+    padding: 18px 26px;
+    background: rgba(14, 20, 29, 0.92);
+    color: #f7f9fc;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 10px;
+    text-align: center;
+    font: 400 14px/1.5 system-ui, sans-serif;
+    pointer-events: none;
+}
+#pauseOverlay strong {
+    font-size: 24px;
+}
+#pauseOverlay[hidden] {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    #controls {
+        top: auto;
+        right: 12px;
+        bottom: 12px;
+        grid-auto-flow: column;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        padding: 8px;
+    }
+    .arrow-keys {
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(2, 32px);
+        gap: 0;
+    }
+    .arrow-keys .keycap-up {
+        transform: translateX(-6px);
+    }
+    .keycap {
+        width: 52px;
+        height: 40px;
+    }
+    .keycap-space {
+        width: 108px;
+        height: 40px;
+    }
+    .keycap-label {
+        font-size: 14px;
+    }
+    .keycap-space-label {
+        font-size: 10px;
+    }
+}
