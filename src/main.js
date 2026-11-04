@@ -11,6 +11,8 @@ const scoreLabel = document.querySelector('#score');
 const bestLabel = document.querySelector('#best');
 const livesLabel = document.querySelector('#lives');
 const speedLabel = document.querySelector('#speed');
+const lanesLabel = document.querySelector('#lanes');
+const carsLabel = document.querySelector('#cars');
 const statusLabel = document.querySelector('#status');
 
 const scene3D = new THREE.Scene();
@@ -58,6 +60,8 @@ function updateHud() {
     bestLabel.textContent = `Rekord: ${gameState.bestScore}`;
     livesLabel.textContent = `Życia: ${gameState.lives}`;
     speedLabel.textContent = `Prędkość aut: x${getSpeedMultiplier().toFixed(2)}`;
+    lanesLabel.textContent = `Aktywne pasy: ${rows.length}`;
+    carsLabel.textContent = `Samochody: ${scene.cars.length}`;
     if (gameState.status === 'lost') {
         statusLabel.textContent = 'Koniec żyć! Naciśnij R.';
     } else if (gameState.status === 'crashed') {
