@@ -3,7 +3,7 @@ import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, scene } from './game/sceneData.js';
 import { gameState, updateGameState, updateCrash, restartGame, getSpeedMultiplier } from './game/gameRules.js';
 import { loadTemplate } from './three/modelLoader.js';
-import { addModels, syncObjects, setPlayerDirection } from './three/objects.js';
+import { addModels, syncObjects, setPlayerDirection, resetPlayerAnimation } from './three/objects.js';
 
 const canvas = document.querySelector('#gameCanvas');
 
@@ -67,6 +67,7 @@ function updateHud() {
 
 let previousTime = null;
 let paused = false;
+let previousStatus = gameState.status;
 function frame(time) {
     const dt = previousTime === null
         ? 0
@@ -80,6 +81,9 @@ function frame(time) {
             updateCrash(dt);
         }
     }
+    // Po utracie życia gracz wraca na checkpoint - kończymy animację skoku.
+    if (previousStatus === 'crashed' && gameState.status === 'playing') resetPlayerAnimation();
+    previousStatus = gameState.status;
     cameraZ += (scene.player.position[2] - cameraZ) * Math.min(1, dt * 6);
     render();
     updateHud();
@@ -107,6 +111,7 @@ window.addEventListener('keydown', event => {
     if (event.key.toLowerCase() === 'r') {
         if (!event.repeat) {
             restartGame();
+            resetPlayerAnimation();
             cameraZ = scene.player.position[2];
             setPlayerDirection('ArrowUp');
             paused = false;

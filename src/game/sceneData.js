@@ -1,6 +1,7 @@
 // Dane logiczne gry - niezależne od sposobu renderowania.
 export const playerLimitX = 1.75;  // skrajne pole, na które może wejść gracz (siatka co 0.25)
-export const carEdge = 1.9;        // za tą krawędzią auto wraca na drugą stronę
+export const terrainEdge = 1.9;    // połowa szerokości pasów drogi i trawy (jak na początku)
+export const carEdge = terrainEdge;  // za tą krawędzią auto wraca na drugą stronę
 
 export const rows = [];
 
