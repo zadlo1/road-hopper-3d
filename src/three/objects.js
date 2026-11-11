@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rows, laneDividers, scene as gameScene, carEdge } from '../game/sceneData.js';
+import { rows, laneDividers, scene as gameScene, carEdge, terrainEdge } from '../game/sceneData.js';
 import { makeInstance } from './modelLoader.js';
 
 const GROUND_Y = -0.45;
@@ -13,25 +13,50 @@ const objects = {
     autumnTrees: new Map()
 };
 
-// Szerokość pasa obejmuje cały tor jazdy aut (od -carEdge do carEdge).
-const rowGeometry = new THREE.BoxGeometry(carEdge * 2, 0.04, 0.65);
+// Teren jest szerszy niż pola dostępne dla gracza (playerLimitX), a auta
+// wjeżdżają i znikają dopiero za jego krawędzią (carEdge > terrainEdge).
+const rowGeometry = new THREE.BoxGeometry(terrainEdge * 2, 0.04, 0.65);
 // Pasy jezdni mają pełną głębokość (0.70), żeby dwa pasy ruchu tworzyły ciągłą drogę.
-const roadGeometry = new THREE.BoxGeometry(carEdge * 2, 0.04, 0.70);
-const roadMaterial = new THREE.MeshBasicMaterial({ color: 0x30323a });
-const dashMaterial = new THREE.MeshBasicMaterial({ color: 0xf2f2f2 });
+const roadGeometry = new THREE.BoxGeometry(terrainEdge * 2, 0.04, 0.70);
+const roadMaterial = new THREE.MeshStandardMaterial({ color: 0x30323a, roughness: 1 });
+const dashMaterial = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 1 });
 const dashGeometry = new THREE.BoxGeometry(0.2, 0.01, 0.04);
-const grassMaterial = new THREE.MeshBasicMaterial({ color: 0x2ba344 });
+const grassMaterial = new THREE.MeshStandardMaterial({ color: 0x2ba344, roughness: 1 });
 
 let sceneRef = null;
 let templates = {};
+
+// Wszystkie części modelu rzucają cień.
+function enableShadows(root) {
+    root.traverse(part => {
+        if (part.isMesh) part.castShadow = true;
+    });
+    return root;
+}
 
 // Orientacja modelu gracza - jeśli patrzy w złą stronę, zmień kąt (w radianach).
 const PLAYER_ROTATION_Y = 0;
 const PLAYER_SIZE = 0.30;
 
-// Płynność animacji gracza (im większa wartość, tym szybsze dojście do celu).
-const MOVE_SMOOTHING = 20;
-const TURN_SMOOTHING = 18;
+// Szybkość obrotu gracza (im większa wartość, tym szybsze dojście do kąta docelowego).
+const TURN_SMOOTHING = 15;
+
+// Animacja skoku: przesunięcie między polami (lerp w X i Z) oraz łuk w osi Y (sinus).
+const JUMP_DURATION = 0.25;   // czas skoku w sekundach
+const JUMP_HEIGHT = 0.12;     // maksymalna wysokość łuku
+let jumpTime = 0;             // pozostały czas animacji
+let jumpFromX = 0;
+let jumpFromZ = 0;
+let jumpToX = null;           // pole, do którego model aktualnie skacze (null = brak, ustaw bez animacji)
+let jumpToZ = null;
+
+// Kończy animację i ustawia model dokładnie na pozycji logicznej gracza
+// (restart gry, powrót na checkpoint po utracie życia).
+export function resetPlayerAnimation() {
+    jumpTime = 0;
+    jumpToX = null;
+    jumpToZ = null;
+}
 
 // Lekki skos podczas ruchu do przodu i do tyłu (w radianach, 0.5 ≈ 29°) - dzięki
 // niemu wąski model wygląda na szerszy i lepiej wypełnia pole.
@@ -58,7 +83,7 @@ export function addModels(scene3D, loadedTemplates, playerTemplate) {
     sceneRef = scene3D;
     templates = loadedTemplates;
 
-    const playerRoot = makeInstance(playerTemplate, PLAYER_SIZE);
+    const playerRoot = enableShadows(makeInstance(playerTemplate, PLAYER_SIZE));
     playerRoot.rotation.y = targetYaw;
     const start = gameScene.player.position;
     playerRoot.position.set(start[0], GROUND_Y + start[1], start[2]);
@@ -70,11 +95,11 @@ export function addModels(scene3D, loadedTemplates, playerTemplate) {
 const CAR_YAW_OFFSET = { car1: 0, car2: Math.PI, car3: Math.PI };
 
 function createCar(car) {
-    return makeInstance(templates[car.model ?? 'car1'], 0.40);
+    return enableShadows(makeInstance(templates[car.model ?? 'car1'], 0.40));
 }
 
 function createTree(tree) {
-    return makeInstance(templates[tree.model ?? 'tree'], 0.70);
+    return enableShadows(makeInstance(templates[tree.model ?? 'tree'], 0.70));
 }
 
 // Drzewo jesienne: kopia modelu drzewa z przebarwionymi materiałami.
@@ -92,10 +117,11 @@ function createAutumnTree(tree) {
 function createDivider() {
     const group = new THREE.Group();
     const step = 0.35;
-    const count = Math.floor((carEdge * 2) / step);
+    const count = Math.floor((terrainEdge * 2) / step);
     for (let i = 0; i < count; i++) {
         const dash = new THREE.Mesh(dashGeometry, dashMaterial);
-        dash.position.x = -carEdge + (i + 0.5) * step;
+        dash.receiveShadow = true;
+        dash.position.x = -terrainEdge + (i + 0.5) * step;
         group.add(dash);
     }
     return group;
@@ -143,26 +169,41 @@ export function syncObjects() {
 
     const p = gameScene.player.position;
     const root = objects.playerRoot;
-    const dx = p[0] - root.position.x;
-    const dy = GROUND_Y + p[1] - root.position.y;
-    const dz = p[2] - root.position.z;
-    if (Math.hypot(dx, dy, dz) > 1.2) {
-        // Duży skok (powrót na checkpoint, restart) - bez płynnego dojazdu.
+    if (jumpToX === null) {
+        // Pierwsza klatka lub reset - bez animacji.
         root.position.set(p[0], GROUND_Y + p[1], p[2]);
+        jumpToX = p[0];
+        jumpToZ = p[2];
+    } else if (p[0] !== jumpToX || p[2] !== jumpToZ) {
+        // Gracz przeszedł na nowe pole: skok startuje z aktualnego położenia modelu,
+        // także gdy poprzedni skok jeszcze się nie zakończył.
+        jumpFromX = root.position.x;
+        jumpFromZ = root.position.z;
+        jumpToX = p[0];
+        jumpToZ = p[2];
+        jumpTime = JUMP_DURATION;
+    }
+    if (jumpTime > 0) {
+        jumpTime = Math.max(0, jumpTime - dt);
+        const progress = 1 - jumpTime / JUMP_DURATION;
+        root.position.x = THREE.MathUtils.lerp(jumpFromX, jumpToX, progress);
+        root.position.z = THREE.MathUtils.lerp(jumpFromZ, jumpToZ, progress);
+        root.position.y = GROUND_Y + p[1] + Math.sin(progress * Math.PI) * JUMP_HEIGHT;
     } else {
-        const k = 1 - Math.exp(-dt * MOVE_SMOOTHING);
-        root.position.x += dx * k;
-        root.position.y += dy * k;
-        root.position.z += dz * k;
+        root.position.set(jumpToX, GROUND_Y + p[1], jumpToZ);
     }
 
-    // Obrót po najkrótszej drodze w stronę docelowego kąta.
-    let diff = targetYaw - root.rotation.y;
-    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-    root.rotation.y += diff * (1 - Math.exp(-dt * TURN_SMOOTHING));
+    // Płynny obrót po najkrótszej drodze w stronę docelowego kąta.
+    const angle = root.rotation.y;
+    const difference = Math.atan2(Math.sin(targetYaw - angle), Math.cos(targetYaw - angle));
+    root.rotation.y = THREE.MathUtils.lerp(angle, angle + difference, 1 - Math.exp(-TURN_SMOOTHING * dt));
 
     // Pasy trawy i drogi
-    resizePool(objects.rows, rows.length, () => new THREE.Mesh(rowGeometry, grassMaterial));
+    resizePool(objects.rows, rows.length, () => {
+        const mesh = new THREE.Mesh(rowGeometry, grassMaterial);
+        mesh.receiveShadow = true;
+        return mesh;
+    });
     rows.forEach((row, i) => {
         const mesh = objects.rows[i];
         const isRoad = row.type === 'road';
