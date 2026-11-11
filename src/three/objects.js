@@ -34,6 +34,31 @@ function enableShadows(root) {
     return root;
 }
 
+// Efekt kolizji: miganie modelu gracza i czerwone podświetlenie jego materiałów.
+const hitColor = new THREE.Color(1.0, 0.1, 0.1);
+let playerMaterials = null; // materiał -> oryginalny kolor emisji
+
+export function setPlayerVisible(visible) {
+    if (objects.playerRoot) objects.playerRoot.visible = visible;
+}
+
+// amount: 0 = normalny wygląd, 1 = pełne czerwone podświetlenie.
+export function setPlayerHit(amount) {
+    const root = objects.playerRoot;
+    if (!root) return;
+    if (!playerMaterials) {
+        playerMaterials = new Map();
+        root.traverse(part => {
+            if (part.isMesh && part.material.emissive) {
+                playerMaterials.set(part.material, part.material.emissive.clone());
+            }
+        });
+    }
+    for (const [material, base] of playerMaterials) {
+        material.emissive.copy(base).lerp(hitColor, amount * 0.8);
+    }
+}
+
 // Orientacja modelu gracza - jeśli patrzy w złą stronę, zmień kąt (w radianach).
 const PLAYER_ROTATION_Y = 0;
 const PLAYER_SIZE = 0.30;

@@ -3,7 +3,7 @@ import { updateCars, movePlayer } from './game/gameLogic.js';
 import { rows, scene } from './game/sceneData.js';
 import { gameState, updateGameState, updateCrash, restartGame, getSpeedMultiplier } from './game/gameRules.js';
 import { loadTemplate } from './three/modelLoader.js';
-import { addModels, syncObjects, setPlayerDirection, resetPlayerAnimation } from './three/objects.js';
+import { addModels, syncObjects, setPlayerDirection, resetPlayerAnimation, setPlayerVisible, setPlayerHit } from './three/objects.js';
 
 const canvas = document.querySelector('#gameCanvas');
 
@@ -26,6 +26,14 @@ renderer3D.shadowMap.enabled = true;
 const camera3D = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
 camera3D.position.set(0, 3.6, 5.6);
 camera3D.lookAt(0, -0.4, -0.6);
+const cameraBaseY = camera3D.position.y;
+
+// Efekt kolizji: miganie gracza i drgnięcie kamery (czasy w sekundach).
+const FLASH_TIME = 0.9;
+const SHAKE_TIME = 0.35;
+const SHAKE_STRENGTH = 0.12;
+let flashRemaining = 0;
+let shakeRemaining = 0;
 
 // Kamera podąża za graczem wzdłuż osi Z, zachowując początkowe przesunięcie.
 const eyeOffsetZ = camera3D.position.z - scene.player.position[2];
@@ -65,6 +73,10 @@ function render() {
     const h = Math.max(1, canvas.clientHeight);
     renderer3D.setSize(w, h, false);
     camera3D.position.z = cameraZ + eyeOffsetZ;
+    // Drgnięcie kamery po kolizji słabnie wraz z upływem czasu; na pauzie kamera stoi.
+    const shake = paused ? 0 : shakeRemaining / SHAKE_TIME;
+    camera3D.position.x = (Math.random() - 0.5) * SHAKE_STRENGTH * shake;
+    camera3D.position.y = cameraBaseY + (Math.random() - 0.5) * SHAKE_STRENGTH * shake;
     camera3D.lookAt(0, -0.4, cameraZ + targetOffsetZ);
     camera3D.aspect = w / h;
     camera3D.updateProjectionMatrix();
@@ -98,6 +110,7 @@ function frame(time) {
         ? 0
         : Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
+    const livesBefore = gameState.lives;
     if (!paused) {
         if (gameState.status === 'playing') {
             updateCars(dt * getSpeedMultiplier());
@@ -106,6 +119,17 @@ function frame(time) {
             updateCrash(dt);
         }
     }
+    // Utrata życia uruchamia efekt kolizji.
+    if (gameState.lives < livesBefore) {
+        flashRemaining = FLASH_TIME;
+        shakeRemaining = SHAKE_TIME;
+    }
+    if (!paused) {
+        flashRemaining = Math.max(0, flashRemaining - dt);
+        shakeRemaining = Math.max(0, shakeRemaining - dt);
+    }
+    setPlayerVisible(flashRemaining === 0 || Math.floor(flashRemaining * 12) % 2 === 0);
+    setPlayerHit(flashRemaining / FLASH_TIME);
     // Po utracie życia gracz wraca na checkpoint - kończymy animację skoku.
     if (previousStatus === 'crashed' && gameState.status === 'playing') resetPlayerAnimation();
     previousStatus = gameState.status;
@@ -137,6 +161,10 @@ window.addEventListener('keydown', event => {
         if (!event.repeat) {
             restartGame();
             resetPlayerAnimation();
+            flashRemaining = 0;
+            shakeRemaining = 0;
+            setPlayerVisible(true);
+            setPlayerHit(0);
             cameraZ = scene.player.position[2];
             setPlayerDirection('ArrowUp');
             paused = false;
