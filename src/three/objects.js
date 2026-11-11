@@ -18,13 +18,8 @@ const objects = {
 const rowGeometry = new THREE.BoxGeometry(terrainEdge * 2, 0.04, 0.65);
 // Pasy jezdni mają pełną głębokość (0.70), żeby dwa pasy ruchu tworzyły ciągłą drogę.
 const roadGeometry = new THREE.BoxGeometry(terrainEdge * 2, 0.04, 0.70);
-<<<<<<< HEAD
 const roadMaterial = new THREE.MeshStandardMaterial({ color: 0x30323a, roughness: 1 });
 const dashMaterial = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 1 });
-=======
-const roadMaterial = new THREE.MeshBasicMaterial({ color: 0x30323a });
-const dashMaterial = new THREE.MeshBasicMaterial({ color: 0xf2f2f2 });
->>>>>>> 9d4153f473c2ef2871a278363e771a7b7fb5e7a6
 const dashGeometry = new THREE.BoxGeometry(0.2, 0.01, 0.04);
 const grassMaterial = new THREE.MeshStandardMaterial({ color: 0x2ba344, roughness: 1 });
 
@@ -125,10 +120,7 @@ function createDivider() {
     const count = Math.floor((terrainEdge * 2) / step);
     for (let i = 0; i < count; i++) {
         const dash = new THREE.Mesh(dashGeometry, dashMaterial);
-<<<<<<< HEAD
         dash.receiveShadow = true;
-=======
->>>>>>> 9d4153f473c2ef2871a278363e771a7b7fb5e7a6
         dash.position.x = -terrainEdge + (i + 0.5) * step;
         group.add(dash);
     }
