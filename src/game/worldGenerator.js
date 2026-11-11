@@ -69,7 +69,7 @@ function resetState() {
 }
 
 function addCars(z, index) {
-    const count = section >= 3 ? 3 : 2;
+    const count = section >= 1 ? 3 : 2; // maksymalnie 3 auta na pasie
     for (const car of createLaneCars(z, index, count)) {
         scene.cars.push({
             ...car,
