@@ -120,6 +120,42 @@ html, body {
     display: none;
 }
 
+#notifications {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+.notification {
+    padding: 10px 22px;
+    background: rgba(14, 20, 29, 0.9);
+    color: #f7f9fc;
+    border-left: 4px solid #8fb8ff;
+    border-radius: 8px;
+    font: 700 18px/1.3 system-ui, sans-serif;
+    opacity: 0;
+    animation: notification-show 2.2s ease-out forwards;
+}
+.notification.record { border-left-color: #ffd23f; color: #ffd23f; }
+.notification.score { border-left-color: #4cd964; }
+.notification.life { border-left-color: #ff5a5f; color: #ff8a8e; }
+.notification.checkpoint { border-left-color: #5ac8fa; }
+#notifications.paused .notification {
+    animation-play-state: paused;
+}
+@keyframes notification-show {
+    0% { opacity: 0; transform: translateY(-14px) scale(0.92); }
+    12% { opacity: 1; transform: translateY(0) scale(1.06); }
+    20% { transform: translateY(0) scale(1); }
+    80% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-10px) scale(0.98); }
+}
+
 @media (max-width: 600px) {
     #controls {
         top: auto;

@@ -15,6 +15,7 @@ const lanesLabel = document.querySelector('#lanes');
 const carsLabel = document.querySelector('#cars');
 const statusLabel = document.querySelector('#status');
 const pauseOverlay = document.querySelector('#pauseOverlay');
+const notifications = document.querySelector('#notifications');
 
 const scene3D = new THREE.Scene();
 scene3D.background = new THREE.Color(0x141b26);
@@ -87,6 +88,7 @@ function render() {
 
 function updateHud() {
     pauseOverlay.hidden = !paused;
+    notifications.classList.toggle('paused', paused);
     scoreLabel.textContent = `Punkty: ${gameState.score}`;
     bestLabel.textContent = `Rekord: ${gameState.bestScore}`;
     livesLabel.textContent = `Życia: ${gameState.lives}`;
@@ -100,6 +102,52 @@ function updateHud() {
     } else {
         statusLabel.textContent = 'Pasy trawy to checkpointy.';
     }
+}
+
+// Animowane komunikaty: każdy trafia do osobnego elementu, więc kilka zdarzeń
+// w krótkim odstępie ustawia się jeden pod drugim, a stary znika po zakończeniu animacji.
+const MAX_NOTIFICATIONS = 3;
+
+function showNotification(message, type = 'info') {
+    const item = document.createElement('div');
+    item.className = `notification ${type}`;
+    item.textContent = message;
+    item.addEventListener('animationend', () => item.remove());
+    notifications.appendChild(item);
+    while (notifications.children.length > MAX_NOTIFICATIONS) {
+        notifications.firstElementChild.remove();
+    }
+}
+
+let runStartBest = gameState.bestScore;
+let recordAnnounced = false;
+let lastMilestone = 0;
+let lastCheckpointShown = 0;
+
+// Sprawdza, czy w danych gry wydarzyło się coś, o czym warto poinformować gracza.
+function checkNotifications() {
+    if (!recordAnnounced && runStartBest > 0 && gameState.score > runStartBest) {
+        recordAnnounced = true;
+        showNotification('Nowy rekord!', 'record');
+    }
+    const milestone = Math.floor(gameState.score / 100);
+    if (milestone > lastMilestone) {
+        lastMilestone = milestone;
+        showNotification(`${milestone * 100} punktów!`, 'score');
+    }
+    // Strefa trawy ma dwa pasy, więc komunikat pokazujemy tylko przy pierwszym z nich.
+    if (gameState.checkpointLane - lastCheckpointShown >= 2) {
+        lastCheckpointShown = gameState.checkpointLane;
+        showNotification('Checkpoint!', 'checkpoint');
+    }
+}
+
+function resetNotifications() {
+    runStartBest = gameState.bestScore;
+    recordAnnounced = false;
+    lastMilestone = 0;
+    lastCheckpointShown = 0;
+    notifications.replaceChildren();
 }
 
 let previousTime = null;
@@ -123,7 +171,12 @@ function frame(time) {
     if (gameState.lives < livesBefore) {
         flashRemaining = FLASH_TIME;
         shakeRemaining = SHAKE_TIME;
+        showNotification(
+            gameState.lives > 0 ? `Kolizja! Pozostało żyć: ${gameState.lives}` : `Koniec gry! Wynik: ${gameState.score}`,
+            'life'
+        );
     }
+    checkNotifications();
     if (!paused) {
         flashRemaining = Math.max(0, flashRemaining - dt);
         shakeRemaining = Math.max(0, shakeRemaining - dt);
@@ -165,6 +218,7 @@ window.addEventListener('keydown', event => {
             shakeRemaining = 0;
             setPlayerVisible(true);
             setPlayerHit(0);
+            resetNotifications();
             cameraZ = scene.player.position[2];
             setPlayerDirection('ArrowUp');
             paused = false;
