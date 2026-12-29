@@ -15,6 +15,8 @@ const lanesLabel = document.querySelector('#lanes');
 const carsLabel = document.querySelector('#cars');
 const statusLabel = document.querySelector('#status');
 const pauseOverlay = document.querySelector('#pauseOverlay');
+const loadErrorOverlay = document.querySelector('#loadErrorOverlay');
+const loadErrorMessage = document.querySelector('#loadErrorMessage');
 const notifications = document.querySelector('#notifications');
 
 const scene3D = new THREE.Scene();
@@ -191,23 +193,23 @@ function frame(time) {
     updateHud();
     requestAnimationFrame(frame);
 }
-const carTemplate = await loadTemplate('/models/car1.glb');
-const treeTemplate = await loadTemplate('/models/tree.glb');
-const playerTemplate = await loadTemplate('/models/scooter.glb');
-const [car2Template, car3Template, pineTreeTemplate] = await Promise.all([
-    loadTemplate('/models/car2.glb'),
-    loadTemplate('/models/car3.glb'),
-    loadTemplate('/models/pinetree.glb')
-]);
-addModels(scene3D, {
-    car1: carTemplate,
-    car2: car2Template,
-    car3: car3Template,
-    tree: treeTemplate,
-    pinetree: pineTreeTemplate
-}, playerTemplate);
-
-requestAnimationFrame(frame);
+// Bez kompletu modeli gra nie startuje - zamiast pustego ekranu gracz widzi komunikat.
+try {
+    const [car1, car2, car3, tree, pinetree, player] = await Promise.all([
+        loadTemplate('models/car1.glb'),
+        loadTemplate('models/car2.glb'),
+        loadTemplate('models/car3.glb'),
+        loadTemplate('models/tree.glb'),
+        loadTemplate('models/pinetree.glb'),
+        loadTemplate('models/scooter.glb')
+    ]);
+    addModels(scene3D, { car1, car2, car3, tree, pinetree }, player);
+    requestAnimationFrame(frame);
+} catch (error) {
+    console.error(error);
+    loadErrorMessage.textContent = error.message;
+    loadErrorOverlay.hidden = false;
+}
 
 window.addEventListener('keydown', event => {
     if (event.key.toLowerCase() === 'r') {
@@ -226,7 +228,8 @@ window.addEventListener('keydown', event => {
         return;
     }
     if (event.code === 'Space') {
-        if (!event.repeat) paused = !paused;
+        // Po przegranej nie ma czego wstrzymywać.
+        if (!event.repeat && gameState.status !== 'lost') paused = !paused;
         return;
     }
     if (!event.key.startsWith('Arrow')) return;

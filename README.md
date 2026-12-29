@@ -1,7 +1,7 @@
 # Road Hopper 3D – Laboratorium 1 / Three.js
 
 Jest to **kompletny, uruchamialny projekt** przeznaczony do analizowania podczas zajęć.
-W kodzie **nie ma zadań TODO** ani brakujących funkcji. Podczas laboratorium najpierw uruchom projekt, a następnie wykonuj eksperymenty opisane w `docs/Laboratorium_1_WebGL2_Road_Hopper_NOWE.pdf`.
+W kodzie **nie ma zadań TODO** ani brakujących funkcji. Podczas laboratorium najpierw uruchom projekt, a następnie wykonuj eksperymenty.
 
 ## Uruchomienie
 
@@ -13,6 +13,10 @@ W kodzie **nie ma zadań TODO** ani brakujących funkcji. Podczas laboratorium n
 Nie trzeba instalować WebGL ani Three.js. Three.js korzysta z WebGL obsługiwanego przez zgodną przeglądarkę.
 Jeżeli PowerShell blokuje `npm.ps1`, uruchom `npm.cmd install` i `npm.cmd run dev` lub skorzystaj z terminala CMD.
 
+## Publikacja na GitHub Pages
+
+Workflow `.github/workflows/deploy.yml` po każdej zmianie na gałęzi `main` buduje grę i publikuje ją pod adresem https://zadlo1.github.io/road-hopper-3d/. Wymaga jednorazowego ustawienia w repozytorium: **Settings → Pages → Source: GitHub Actions**.
+
 ## Organizacja
 
 - `src/game/sceneData.js` – podstawowe dane sceny i pozycja startowa gracza.
@@ -22,11 +26,11 @@ Jeżeli PowerShell blokuje `npm.ps1`, uruchom `npm.cmd install` i `npm.cmd run d
 - `src/three/objects.js` – obiekty Three.js odpowiadające danym gry.
 - `src/main.js` – inicjalizacja sceny, kamery, oświetlenia i pętli renderowania.
 
-**Uwaga:** Po każdym eksperymencie zapisz zmiany, obserwuj efekt w przeglądarce, zanotuj wniosek, a następnie przywróć wartość początkową, jeżeli instrukcja nie mówi inaczej. Dzięki temu następne eksperymenty zaczynają się od tej samej sceny.
+**Uwaga:** Po każdym eksperymencie zapisz zmiany, obserwuj efekt w przeglądarce, zanotuj wniosek, a następnie przywróć wartość początkową. Dzięki temu następne eksperymenty zaczynają się od tej samej sceny.
 
 ## Oddanie
 
-Zadania domowe znajdują się na końcu instrukcji PDF. Projekt oddaj jako archiwum ZIP **bez katalogu `node_modules`**, a sprawozdanie jako osobny PDF.
+Projekt oddaj jako archiwum ZIP **bez katalogu `node_modules`**, a sprawozdanie jako osobny PDF.
 
 ## Modele 3D i atrybucja
 
