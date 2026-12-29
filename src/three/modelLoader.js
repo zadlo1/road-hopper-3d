@@ -4,8 +4,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const loader = new GLTFLoader();
 
 export async function loadTemplate(path) {
-    const gltf = await loader.loadAsync(path);
-    return gltf.scene;
+    try {
+        const gltf = await loader.loadAsync(path);
+        return gltf.scene;
+    } catch (cause) {
+        throw new Error(`Nie udało się wczytać modelu: ${path}`, { cause });
+    }
 }
 
 export function makeInstance(template, targetSize) {

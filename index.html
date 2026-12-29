@@ -67,9 +67,14 @@
         </div>
     </aside>
     <div id="notifications" aria-live="polite"></div>
-    <div id="pauseOverlay" role="status" aria-live="polite" hidden>
+    <div id="pauseOverlay" class="overlay" role="status" aria-live="polite" hidden>
         <strong>Pauza</strong>
         <span>Naciśnij spację, aby wrócić do gry.</span>
+    </div>
+    <div id="loadErrorOverlay" class="overlay" role="alert" hidden>
+        <strong>Błąd wczytywania gry</strong>
+        <span id="loadErrorMessage"></span>
+        <span>Odśwież stronę, aby spróbować ponownie.</span>
     </div>
     <script type="module" src="/src/main.js"></script>
 </body>
