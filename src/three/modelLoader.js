@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const loader = new GLTFLoader();
+// Ścieżki modeli są względem katalogu gry, więc działa ona także z podkatalogu (np. GitHub Pages).
+const loader = new GLTFLoader().setPath(import.meta.env.BASE_URL);
 
 export async function loadTemplate(path) {
     try {

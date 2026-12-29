@@ -13,6 +13,10 @@ W kodzie **nie ma zadań TODO** ani brakujących funkcji. Podczas laboratorium n
 Nie trzeba instalować WebGL ani Three.js. Three.js korzysta z WebGL obsługiwanego przez zgodną przeglądarkę.
 Jeżeli PowerShell blokuje `npm.ps1`, uruchom `npm.cmd install` i `npm.cmd run dev` lub skorzystaj z terminala CMD.
 
+## Publikacja na GitHub Pages
+
+Workflow `.github/workflows/deploy.yml` po każdej zmianie na gałęzi `main` buduje grę i publikuje ją pod adresem https://zadlo1.github.io/road-hopper-3d/. Wymaga jednorazowego ustawienia w repozytorium: **Settings → Pages → Source: GitHub Actions**.
+
 ## Organizacja
 
 - `src/game/sceneData.js` – podstawowe dane sceny i pozycja startowa gracza.

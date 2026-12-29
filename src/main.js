@@ -196,12 +196,12 @@ function frame(time) {
 // Bez kompletu modeli gra nie startuje - zamiast pustego ekranu gracz widzi komunikat.
 try {
     const [car1, car2, car3, tree, pinetree, player] = await Promise.all([
-        loadTemplate('/models/car1.glb'),
-        loadTemplate('/models/car2.glb'),
-        loadTemplate('/models/car3.glb'),
-        loadTemplate('/models/tree.glb'),
-        loadTemplate('/models/pinetree.glb'),
-        loadTemplate('/models/scooter.glb')
+        loadTemplate('models/car1.glb'),
+        loadTemplate('models/car2.glb'),
+        loadTemplate('models/car3.glb'),
+        loadTemplate('models/tree.glb'),
+        loadTemplate('models/pinetree.glb'),
+        loadTemplate('models/scooter.glb')
     ]);
     addModels(scene3D, { car1, car2, car3, tree, pinetree }, player);
     requestAnimationFrame(frame);
